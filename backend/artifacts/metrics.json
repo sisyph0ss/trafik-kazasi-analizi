@@ -1,0 +1,486 @@
+{
+  "split_info": {
+    "split_strategy": "Zamansal Ayrım (Temporal Split)",
+    "train_years": "2005-2016",
+    "test_year": 2017,
+    "total_dataset_rows": 2047256,
+    "train_pool_rows": 1917274,
+    "train_used_rows": 400000,
+    "sampling_applied": true,
+    "test_rows": 129982,
+    "train_class_distribution": {
+      "Slight": 339811,
+      "Serious": 55037,
+      "Fatal": 5152
+    },
+    "test_class_distribution": {
+      "Slight": 105772,
+      "Serious": 22534,
+      "Fatal": 1676
+    },
+    "selected_features_count": 14,
+    "selected_features": [
+      "1st_Road_Class",
+      "Road_Type",
+      "Junction_Detail",
+      "Junction_Control",
+      "Light_Conditions",
+      "Weather_Conditions",
+      "Road_Surface_Conditions",
+      "Urban_or_Rural_Area",
+      "Day_of_Week",
+      "Pedestrian_Crossing-Physical_Facilities",
+      "Speed_limit",
+      "Number_of_Vehicles",
+      "Hour",
+      "Month"
+    ]
+  },
+  "best_model_by_macro_f1": "random_forest",
+  "models": {
+    "logistic_regression": {
+      "model_key": "logistic_regression",
+      "display_name": "Lojistik Regresyon (Baseline)",
+      "imbalance_method": "class_weight=\"balanced\"",
+      "training_time_sec": 8.69,
+      "metrics": {
+        "accuracy": 0.5148,
+        "macro_f1": 0.3292,
+        "macro_precision": 0.3697,
+        "macro_recall": 0.4822,
+        "weighted_f1": 0.5971,
+        "weighted_precision": 0.7386,
+        "weighted_recall": 0.5148
+      },
+      "per_class": {
+        "Slight": {
+          "precision": 0.8611,
+          "recall": 0.5623,
+          "f1": 0.6803,
+          "support": 105772
+        },
+        "Serious": {
+          "precision": 0.2158,
+          "recall": 0.2858,
+          "f1": 0.2459,
+          "support": 22534
+        },
+        "Fatal": {
+          "precision": 0.0323,
+          "recall": 0.5984,
+          "f1": 0.0613,
+          "support": 1676
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Slight",
+          "Serious",
+          "Fatal"
+        ],
+        "counts": [
+          [
+            59475,
+            23047,
+            23250
+          ],
+          [
+            9276,
+            6441,
+            6817
+          ],
+          [
+            315,
+            358,
+            1003
+          ]
+        ],
+        "normalized_pct": [
+          [
+            56.23,
+            21.79,
+            21.98
+          ],
+          [
+            41.16,
+            28.58,
+            30.25
+          ],
+          [
+            18.79,
+            21.36,
+            59.84
+          ]
+        ]
+      },
+      "feature_importances": [
+        {
+          "feature": "Junction_Detail",
+          "importance": 1.116926,
+          "importance_pct": 15.65
+        },
+        {
+          "feature": "Road_Surface_Conditions",
+          "importance": 0.918221,
+          "importance_pct": 12.86
+        },
+        {
+          "feature": "Pedestrian_Crossing-Physical_Facilities",
+          "importance": 0.887128,
+          "importance_pct": 12.43
+        },
+        {
+          "feature": "Weather_Conditions",
+          "importance": 0.876287,
+          "importance_pct": 12.28
+        },
+        {
+          "feature": "Junction_Control",
+          "importance": 0.791097,
+          "importance_pct": 11.08
+        },
+        {
+          "feature": "Light_Conditions",
+          "importance": 0.599755,
+          "importance_pct": 8.4
+        },
+        {
+          "feature": "1st_Road_Class",
+          "importance": 0.593647,
+          "importance_pct": 8.32
+        },
+        {
+          "feature": "Road_Type",
+          "importance": 0.504605,
+          "importance_pct": 7.07
+        },
+        {
+          "feature": "Day_of_Week",
+          "importance": 0.339662,
+          "importance_pct": 4.76
+        },
+        {
+          "feature": "Urban_or_Rural_Area",
+          "importance": 0.222132,
+          "importance_pct": 3.11
+        },
+        {
+          "feature": "Speed_limit",
+          "importance": 0.1645,
+          "importance_pct": 2.3
+        },
+        {
+          "feature": "Number_of_Vehicles",
+          "importance": 0.075659,
+          "importance_pct": 1.06
+        },
+        {
+          "feature": "Hour",
+          "importance": 0.040156,
+          "importance_pct": 0.56
+        },
+        {
+          "feature": "Month",
+          "importance": 0.007689,
+          "importance_pct": 0.11
+        }
+      ]
+    },
+    "random_forest": {
+      "model_key": "random_forest",
+      "display_name": "Random Forest",
+      "imbalance_method": "class_weight=\"balanced_subsample\"",
+      "training_time_sec": 16.12,
+      "metrics": {
+        "accuracy": 0.5688,
+        "macro_f1": 0.357,
+        "macro_precision": 0.3773,
+        "macro_recall": 0.4901,
+        "weighted_f1": 0.6345,
+        "weighted_precision": 0.7433,
+        "weighted_recall": 0.5688
+      },
+      "per_class": {
+        "Slight": {
+          "precision": 0.865,
+          "recall": 0.6177,
+          "f1": 0.7207,
+          "support": 105772
+        },
+        "Serious": {
+          "precision": 0.2241,
+          "recall": 0.3437,
+          "f1": 0.2713,
+          "support": 22534
+        },
+        "Fatal": {
+          "precision": 0.0429,
+          "recall": 0.5089,
+          "f1": 0.0791,
+          "support": 1676
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Slight",
+          "Serious",
+          "Fatal"
+        ],
+        "counts": [
+          [
+            65336,
+            26320,
+            14116
+          ],
+          [
+            9871,
+            7745,
+            4918
+          ],
+          [
+            324,
+            499,
+            853
+          ]
+        ],
+        "normalized_pct": [
+          [
+            61.77,
+            24.88,
+            13.35
+          ],
+          [
+            43.8,
+            34.37,
+            21.82
+          ],
+          [
+            19.33,
+            29.77,
+            50.89
+          ]
+        ]
+      },
+      "feature_importances": [
+        {
+          "feature": "Speed_limit",
+          "importance": 0.111126,
+          "importance_pct": 11.11
+        },
+        {
+          "feature": "Hour",
+          "importance": 0.107098,
+          "importance_pct": 10.71
+        },
+        {
+          "feature": "Urban_or_Rural_Area",
+          "importance": 0.103932,
+          "importance_pct": 10.39
+        },
+        {
+          "feature": "Number_of_Vehicles",
+          "importance": 0.1034,
+          "importance_pct": 10.34
+        },
+        {
+          "feature": "Day_of_Week",
+          "importance": 0.085803,
+          "importance_pct": 8.58
+        },
+        {
+          "feature": "Junction_Detail",
+          "importance": 0.084214,
+          "importance_pct": 8.42
+        },
+        {
+          "feature": "1st_Road_Class",
+          "importance": 0.072048,
+          "importance_pct": 7.2
+        },
+        {
+          "feature": "Month",
+          "importance": 0.071652,
+          "importance_pct": 7.17
+        },
+        {
+          "feature": "Light_Conditions",
+          "importance": 0.05891,
+          "importance_pct": 5.89
+        },
+        {
+          "feature": "Junction_Control",
+          "importance": 0.052522,
+          "importance_pct": 5.25
+        },
+        {
+          "feature": "Road_Type",
+          "importance": 0.045586,
+          "importance_pct": 4.56
+        },
+        {
+          "feature": "Weather_Conditions",
+          "importance": 0.039887,
+          "importance_pct": 3.99
+        },
+        {
+          "feature": "Road_Surface_Conditions",
+          "importance": 0.034891,
+          "importance_pct": 3.49
+        },
+        {
+          "feature": "Pedestrian_Crossing-Physical_Facilities",
+          "importance": 0.028928,
+          "importance_pct": 2.89
+        }
+      ]
+    },
+    "xgboost": {
+      "model_key": "xgboost",
+      "display_name": "XGBoost",
+      "imbalance_method": "compute_sample_weight(\"balanced\")",
+      "training_time_sec": 12.08,
+      "metrics": {
+        "accuracy": 0.5654,
+        "macro_f1": 0.3545,
+        "macro_precision": 0.3779,
+        "macro_recall": 0.4886,
+        "weighted_f1": 0.6337,
+        "weighted_precision": 0.7453,
+        "weighted_recall": 0.5654
+      },
+      "per_class": {
+        "Slight": {
+          "precision": 0.867,
+          "recall": 0.6159,
+          "f1": 0.7202,
+          "support": 105772
+        },
+        "Serious": {
+          "precision": 0.2269,
+          "recall": 0.332,
+          "f1": 0.2696,
+          "support": 22534
+        },
+        "Fatal": {
+          "precision": 0.0397,
+          "recall": 0.5179,
+          "f1": 0.0737,
+          "support": 1676
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Slight",
+          "Serious",
+          "Fatal"
+        ],
+        "counts": [
+          [
+            65147,
+            24985,
+            15640
+          ],
+          [
+            9693,
+            7481,
+            5360
+          ],
+          [
+            303,
+            505,
+            868
+          ]
+        ],
+        "normalized_pct": [
+          [
+            61.59,
+            23.62,
+            14.79
+          ],
+          [
+            43.01,
+            33.2,
+            23.79
+          ],
+          [
+            18.08,
+            30.13,
+            51.79
+          ]
+        ]
+      },
+      "feature_importances": [
+        {
+          "feature": "Junction_Detail",
+          "importance": 0.166243,
+          "importance_pct": 16.62
+        },
+        {
+          "feature": "Weather_Conditions",
+          "importance": 0.099896,
+          "importance_pct": 9.99
+        },
+        {
+          "feature": "Junction_Control",
+          "importance": 0.099273,
+          "importance_pct": 9.93
+        },
+        {
+          "feature": "Light_Conditions",
+          "importance": 0.08753,
+          "importance_pct": 8.75
+        },
+        {
+          "feature": "Road_Type",
+          "importance": 0.083608,
+          "importance_pct": 8.36
+        },
+        {
+          "feature": "Pedestrian_Crossing-Physical_Facilities",
+          "importance": 0.077299,
+          "importance_pct": 7.73
+        },
+        {
+          "feature": "1st_Road_Class",
+          "importance": 0.076917,
+          "importance_pct": 7.69
+        },
+        {
+          "feature": "Day_of_Week",
+          "importance": 0.073262,
+          "importance_pct": 7.33
+        },
+        {
+          "feature": "Road_Surface_Conditions",
+          "importance": 0.064627,
+          "importance_pct": 6.46
+        },
+        {
+          "feature": "Speed_limit",
+          "importance": 0.060709,
+          "importance_pct": 6.07
+        },
+        {
+          "feature": "Urban_or_Rural_Area",
+          "importance": 0.053119,
+          "importance_pct": 5.31
+        },
+        {
+          "feature": "Number_of_Vehicles",
+          "importance": 0.031688,
+          "importance_pct": 3.17
+        },
+        {
+          "feature": "Hour",
+          "importance": 0.014846,
+          "importance_pct": 1.48
+        },
+        {
+          "feature": "Month",
+          "importance": 0.010984,
+          "importance_pct": 1.1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# Large raw datasets (UK STATS19 CSVs > 100MB)
+data/*.csv
+
+# Generated binary artifacts & SQLite database (> 100MB / regenerated via pipeline)
+backend/artifacts/*.db
+backend/artifacts/*.joblib
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,512 @@
+{
+  "stage1": {
+    "description": "Alan bilgisi, kimlik/idari kodlar, aşırı eksik veri (>%40) ve kaza sonrası veri sızıntısı (Data Leakage) elemesi.",
+    "excluded_count": 20,
+    "excluded_features": [
+      {
+        "feature": "Accident_Index",
+        "category": "Kimlik (ID)",
+        "reason": "Her kazaya ait benzersiz kayıt kimliğidir; genellenebilir örüntü taşımaz."
+      },
+      {
+        "feature": "Number_of_Casualties",
+        "category": "Veri Sızıntısı (Data Leakage)",
+        "reason": "Kaza gerçekleştikten sonra ortaya çıkan yaralı/ölü sayısıdır; kaza şiddetini doğrudan ele verir."
+      },
+      {
+        "feature": "Did_Police_Officer_Attend_Scene_of_Accident",
+        "category": "Veri Sızıntısı (Data Leakage)",
+        "reason": "Olay sonrası polis intikal bilgisidir; ciddi ve ölümlü kazalarda polisin intikali neredeyse kesin olduğundan hedef sızıntısı oluşturur."
+      },
+      {
+        "feature": "Carriageway_Hazards",
+        "category": "Aşırı Eksik Veri",
+        "reason": "%98,07 oranında eksik (NaN) değer içermektedir."
+      },
+      {
+        "feature": "Special_Conditions_at_Site",
+        "category": "Aşırı Eksik Veri",
+        "reason": "%97,45 oranında eksik (NaN) değer içermektedir."
+      },
+      {
+        "feature": "2nd_Road_Class",
+        "category": "Aşırı Eksik Veri",
+        "reason": "%41,24 oranında eksik (NaN) değer içermektedir (kavşak dışı yollarda tanımsız)."
+      },
+      {
+        "feature": "Local_Authority_(District)",
+        "category": "İdari Kod / Yüksek Kardinalite",
+        "reason": "416 farklı yerel ilçe kodu içerir; yol/çevre mekanizması yerine bölgesel ezberlemeye yol açar."
+      },
+      {
+        "feature": "Local_Authority_(Highway)",
+        "category": "İdari Kod / Yüksek Kardinalite",
+        "reason": "207 farklı yerel karayolu otoritesi kodu içerir."
+      },
+      {
+        "feature": "Police_Force",
+        "category": "İdari Kod",
+        "reason": "51 polis bölgesi idari kodudur; fiziksel yol veya çevre koşulu değildir."
+      },
+      {
+        "feature": "LSOA_of_Accident_Location",
+        "category": "İdari Kod / Yüksek Kardinalite",
+        "reason": "35.564 benzersiz istatistiksel bölge kodu ve %7,08 eksik değer içerir."
+      },
+      {
+        "feature": "InScotland",
+        "category": "İdari Kod",
+        "reason": "İdari bölge göstergesidir (İskoçya / Diğer)."
+      },
+      {
+        "feature": "1st_Road_Number",
+        "category": "Yüksek Kardinalite",
+        "reason": "7.160 benzersiz yol numarası içerir; yol hiyerarşisi 1st_Road_Class ile zaten temsil edilmektedir."
+      },
+      {
+        "feature": "2nd_Road_Number",
+        "category": "Yüksek Kardinalite",
+        "reason": "7.512 benzersiz yol numarası ve %0,86 eksik değer içerir."
+      },
+      {
+        "feature": "Location_Easting_OSGR",
+        "category": "Coğrafi Koordinat",
+        "reason": "OSGR doğu koordinatı; modelin mekan ezberlemesini önlemek için dışlanmıştır."
+      },
+      {
+        "feature": "Location_Northing_OSGR",
+        "category": "Coğrafi Koordinat",
+        "reason": "OSGR kuzey koordinatı; modelin mekan ezberlemesini önlemek için dışlanmıştır."
+      },
+      {
+        "feature": "Latitude",
+        "category": "Coğrafi Koordinat (Harita İçin Saklandı)",
+        "reason": "Leaflet haritası ve SQLite için korunur; coğrafi ezberlemeyi önlemek için ML modeline verilmez."
+      },
+      {
+        "feature": "Longitude",
+        "category": "Coğrafi Koordinat (Harita İçin Saklandı)",
+        "reason": "Leaflet haritası ve SQLite için korunur; coğrafi ezberlemeyi önlemek için ML modeline verilmez."
+      },
+      {
+        "feature": "Date",
+        "category": "Ham Tarih (Türetim Kaynağı)",
+        "reason": "Doğrudan modele girmez; mevsimsellik için Month (Ay) değişkeni türetilmiştir."
+      },
+      {
+        "feature": "Time",
+        "category": "Ham Saat (Türetim Kaynağı)",
+        "reason": "Doğrudan modele girmez; gün içi zaman için Hour (Saat 0-23) türetilmiştir."
+      },
+      {
+        "feature": "Year",
+        "category": "Zamansal Ayrım Değişkeni",
+        "reason": "2005-2016 eğitim / 2017 test ayrımında kullanılır; gelecek yıllara genelleme için modele dahil edilmez."
+      }
+    ],
+    "remaining_candidates": [
+      "1st_Road_Class",
+      "Road_Type",
+      "Junction_Detail",
+      "Junction_Control",
+      "Light_Conditions",
+      "Weather_Conditions",
+      "Road_Surface_Conditions",
+      "Urban_or_Rural_Area",
+      "Day_of_Week",
+      "Pedestrian_Crossing-Human_Control",
+      "Pedestrian_Crossing-Physical_Facilities",
+      "Speed_limit",
+      "Number_of_Vehicles",
+      "Hour",
+      "Month"
+    ]
+  },
+  "stage2": {
+    "description": "Eğitim seti üzerinde Ki-Kare Bağımsızlık Testi, Cramér's V etki büyüklüğü ve Mutual Information kontrolü.",
+    "thresholds": {
+      "p_value_max": 0.05,
+      "cramers_v_min": 0.008,
+      "mutual_info_min": 0.0003
+    },
+    "mi_sample_size": 100000,
+    "results": [
+      {
+        "variable": "Urban_or_Rural_Area",
+        "n_observations": 399968,
+        "n_categories": 2,
+        "chi2": 3203.83,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 2,
+        "cramers_v": 0.0895,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.00358,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Number_of_Vehicles",
+        "n_observations": 400000,
+        "n_categories": 5,
+        "chi2": 6204.35,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 8,
+        "cramers_v": 0.0881,
+        "effect_size": "Zayıf",
+        "significant": true,
+        "mutual_info": 0.007498,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Speed_limit",
+        "n_observations": 400000,
+        "n_categories": 8,
+        "chi2": 4836.44,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 14,
+        "cramers_v": 0.0778,
+        "effect_size": "Zayıf",
+        "significant": true,
+        "mutual_info": 0.005453,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Junction_Detail",
+        "n_observations": 399978,
+        "n_categories": 9,
+        "chi2": 3177.68,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 16,
+        "cramers_v": 0.063,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.004004,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Junction_Control",
+        "n_observations": 399506,
+        "n_categories": 5,
+        "chi2": 2685.96,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 8,
+        "cramers_v": 0.058,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.003164,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Light_Conditions",
+        "n_observations": 399996,
+        "n_categories": 5,
+        "chi2": 2661.65,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 8,
+        "cramers_v": 0.0577,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.00256,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Hour",
+        "n_observations": 400000,
+        "n_categories": 24,
+        "chi2": 2606.65,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 46,
+        "cramers_v": 0.0571,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.003076,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Road_Type",
+        "n_observations": 397571,
+        "n_categories": 5,
+        "chi2": 1268.06,
+        "p_value": 1.877671996578178e-268,
+        "p_value_display": "< 0.0001",
+        "dof": 8,
+        "cramers_v": 0.0399,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.001801,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "1st_Road_Class",
+        "n_observations": 400000,
+        "n_categories": 6,
+        "chi2": 741.72,
+        "p_value": 6.889470588260608e-153,
+        "p_value_display": "< 0.0001",
+        "dof": 10,
+        "cramers_v": 0.0304,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.000985,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Day_of_Week",
+        "n_observations": 400000,
+        "n_categories": 7,
+        "chi2": 660.8,
+        "p_value": 1.077521532974015e-133,
+        "p_value_display": "< 0.0001",
+        "dof": 12,
+        "cramers_v": 0.0287,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.000781,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Pedestrian_Crossing-Physical_Facilities",
+        "n_observations": 399837,
+        "n_categories": 6,
+        "chi2": 329.52,
+        "p_value": 8.788170511368446e-65,
+        "p_value_display": "< 0.0001",
+        "dof": 10,
+        "cramers_v": 0.0203,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.000532,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Weather_Conditions",
+        "n_observations": 392067,
+        "n_categories": 8,
+        "chi2": 293.4,
+        "p_value": 2.8108089037734474e-54,
+        "p_value_display": "< 0.0001",
+        "dof": 14,
+        "cramers_v": 0.0193,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.000493,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Road_Surface_Conditions",
+        "n_observations": 399310,
+        "n_categories": 5,
+        "chi2": 139.6,
+        "p_value": 2.870099784504684e-26,
+        "p_value_display": "< 0.0001",
+        "dof": 8,
+        "cramers_v": 0.0132,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.000222,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Month",
+        "n_observations": 400000,
+        "n_categories": 12,
+        "chi2": 125.44,
+        "p_value": 1.7728683253002826e-16,
+        "p_value_display": "< 0.0001",
+        "dof": 22,
+        "cramers_v": 0.0125,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.000129,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Pedestrian_Crossing-Human_Control",
+        "n_observations": 399929,
+        "n_categories": 3,
+        "chi2": 22.85,
+        "p_value": 0.00013593864450900245,
+        "p_value_display": "0.0001",
+        "dof": 4,
+        "cramers_v": 0.0053,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.000101,
+        "kept": false,
+        "decision_reason": "Düşük etki/katkı (Cramér's V=0.0053, MI=0.000101)"
+      }
+    ],
+    "selected_features": [
+      "1st_Road_Class",
+      "Road_Type",
+      "Junction_Detail",
+      "Junction_Control",
+      "Light_Conditions",
+      "Weather_Conditions",
+      "Road_Surface_Conditions",
+      "Urban_or_Rural_Area",
+      "Day_of_Week",
+      "Pedestrian_Crossing-Physical_Facilities",
+      "Speed_limit",
+      "Number_of_Vehicles",
+      "Hour",
+      "Month"
+    ],
+    "eliminated_features": [
+      {
+        "variable": "Pedestrian_Crossing-Human_Control",
+        "n_observations": 399929,
+        "n_categories": 3,
+        "chi2": 22.85,
+        "p_value": 0.00013593864450900245,
+        "p_value_display": "0.0001",
+        "dof": 4,
+        "cramers_v": 0.0053,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.000101,
+        "kept": false,
+        "decision_reason": "Düşük etki/katkı (Cramér's V=0.0053, MI=0.000101)"
+      }
+    ]
+  },
+  "stage3": {
+    "description": "Random Forest ve XGBoost gömülü (embedded) özellik önem sıralaması ve en düşük katkılı değişkenlerin çıkarılmasıyla performans etkisi (ablation) kontrolü.",
+    "combined_importances": [
+      {
+        "feature": "Junction_Detail",
+        "rf_importance_pct": 8.42,
+        "xgb_importance_pct": 16.62,
+        "mean_importance_pct": 12.52
+      },
+      {
+        "feature": "Speed_limit",
+        "rf_importance_pct": 11.11,
+        "xgb_importance_pct": 6.07,
+        "mean_importance_pct": 8.59
+      },
+      {
+        "feature": "Day_of_Week",
+        "rf_importance_pct": 8.58,
+        "xgb_importance_pct": 7.33,
+        "mean_importance_pct": 7.96
+      },
+      {
+        "feature": "Urban_or_Rural_Area",
+        "rf_importance_pct": 10.39,
+        "xgb_importance_pct": 5.31,
+        "mean_importance_pct": 7.85
+      },
+      {
+        "feature": "Junction_Control",
+        "rf_importance_pct": 5.25,
+        "xgb_importance_pct": 9.93,
+        "mean_importance_pct": 7.59
+      },
+      {
+        "feature": "1st_Road_Class",
+        "rf_importance_pct": 7.2,
+        "xgb_importance_pct": 7.69,
+        "mean_importance_pct": 7.45
+      },
+      {
+        "feature": "Light_Conditions",
+        "rf_importance_pct": 5.89,
+        "xgb_importance_pct": 8.75,
+        "mean_importance_pct": 7.32
+      },
+      {
+        "feature": "Weather_Conditions",
+        "rf_importance_pct": 3.99,
+        "xgb_importance_pct": 9.99,
+        "mean_importance_pct": 6.99
+      },
+      {
+        "feature": "Number_of_Vehicles",
+        "rf_importance_pct": 10.34,
+        "xgb_importance_pct": 3.17,
+        "mean_importance_pct": 6.75
+      },
+      {
+        "feature": "Road_Type",
+        "rf_importance_pct": 4.56,
+        "xgb_importance_pct": 8.36,
+        "mean_importance_pct": 6.46
+      },
+      {
+        "feature": "Hour",
+        "rf_importance_pct": 10.71,
+        "xgb_importance_pct": 1.48,
+        "mean_importance_pct": 6.1
+      },
+      {
+        "feature": "Pedestrian_Crossing-Physical_Facilities",
+        "rf_importance_pct": 2.89,
+        "xgb_importance_pct": 7.73,
+        "mean_importance_pct": 5.31
+      },
+      {
+        "feature": "Road_Surface_Conditions",
+        "rf_importance_pct": 3.49,
+        "xgb_importance_pct": 6.46,
+        "mean_importance_pct": 4.97
+      },
+      {
+        "feature": "Month",
+        "rf_importance_pct": 7.17,
+        "xgb_importance_pct": 1.1,
+        "mean_importance_pct": 4.13
+      }
+    ],
+    "ablation_check": {
+      "dropped_lowest_features": [
+        "Road_Surface_Conditions",
+        "Month"
+      ],
+      "model_used": "XGBoost",
+      "full_accuracy": 0.5654,
+      "reduced_accuracy": 0.5578,
+      "accuracy_delta": -0.0076,
+      "full_macro_f1": 0.3545,
+      "reduced_macro_f1": 0.3508,
+      "macro_f1_delta": -0.0037
+    },
+    "final_model_features": [
+      "1st_Road_Class",
+      "Road_Type",
+      "Junction_Detail",
+      "Junction_Control",
+      "Light_Conditions",
+      "Weather_Conditions",
+      "Road_Surface_Conditions",
+      "Urban_or_Rural_Area",
+      "Day_of_Week",
+      "Pedestrian_Crossing-Physical_Facilities",
+      "Speed_limit",
+      "Number_of_Vehicles",
+      "Hour",
+      "Month"
+    ]
+  }
+}
