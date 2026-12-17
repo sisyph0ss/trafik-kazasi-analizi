@@ -9,15 +9,32 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { Award, Layers, CheckCircle2, XCircle } from "lucide-react";
+import {
+  Award,
+  Layers,
+  CheckCircle2,
+  XCircle,
+  Sliders,
+  TrendingUp,
+  Info,
+} from "lucide-react";
 import { formatNumber, translateFeature } from "../labels";
 
+function formatDeltaPct(delta) {
+  if (delta === null || delta === undefined) return "-";
+  const pts = (delta * 100).toFixed(2);
+  return `${delta >= 0 ? "+" : ""}${pts} puan`;
+}
+
 export default function ModelsTab({ data }) {
-  const [selectedModelKey, setSelectedModelKey] = useState("xgboost");
+  const defaultBest = data?.metrics?.best_model_by_macro_f1 || "xgboost";
+  const [selectedModelKey, setSelectedModelKey] = useState(defaultBest);
+  const [cmMode, setCmMode] = useState("optimized"); // "optimized" | "baseline"
 
   if (!data) return null;
   const { metrics, feature_selection } = data;
-  const split = metrics.split_info;
+  const split = metrics.split_info || {};
+  const optSummary = metrics.optimization_summary;
   const modelsObj = metrics.models || {};
   const modelList = ["logistic_regression", "random_forest", "xgboost"]
     .map((k) => modelsObj[k])
@@ -33,6 +50,16 @@ export default function ModelsTab({ data }) {
     "Macro-Recall": Number((m.metrics.macro_recall * 100).toFixed(2)),
   }));
 
+  const hasOptimization = modelList.some((m) => Boolean(m.baseline_metrics));
+
+  const beforeAfterChartData = modelList.map((m) => ({
+    name: m.display_name,
+    "Önceki Macro-F1": Number(
+      (((m.baseline_metrics?.metrics?.macro_f1 ?? m.metrics.macro_f1) || 0) * 100).toFixed(2)
+    ),
+    "Optimize Macro-F1": Number((m.metrics.macro_f1 * 100).toFixed(2)),
+  }));
+
   const impChartData = (activeModel?.feature_importances || [])
     .slice(0, 15)
     .map((f) => ({
@@ -42,7 +69,13 @@ export default function ModelsTab({ data }) {
     }))
     .reverse();
 
-  const cm = activeModel?.confusion_matrix;
+  const activeEval =
+    cmMode === "baseline" && activeModel?.baseline_metrics
+      ? activeModel.baseline_metrics
+      : activeModel;
+
+  const cm = activeEval?.confusion_matrix;
+  const perClass = activeEval?.per_class || {};
   const stage1 = feature_selection?.stage1;
   const stage2 = feature_selection?.stage2;
   const stage3 = feature_selection?.stage3;
@@ -50,30 +83,42 @@ export default function ModelsTab({ data }) {
   return (
     <div className="space-y-6">
       {/* Temporal Split & Imbalance Summary */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-slate-800">
-            Deney Tasarımı: Zamansal Ayrım ve Sınıf Dengesizliği Stratejisi
+            Deney Tasarımı: 3&apos;lü Zamansal Ayrım ve Sınıf Dengesizliği Stratejisi
           </h3>
           <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">
             <Award className="w-3.5 h-3.5" />
             En İyi Macro-F1: {modelsObj[metrics.best_model_by_macro_f1]?.display_name}
           </span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
           <div className="bg-slate-50 rounded-lg p-3 border border-slate-100">
-            <div className="text-slate-500">Eğitim Dönemi</div>
+            <div className="text-slate-500">Eğitim Dönemi (Train)</div>
             <div className="font-semibold text-slate-900 text-sm mt-0.5">
               {split.train_years}
             </div>
             <div className="text-slate-500 mt-0.5">
-              Kullanılan: {formatNumber(split.train_used_rows)} /{" "}
+              {formatNumber(split.train_used_rows)} /{" "}
               {formatNumber(split.train_pool_rows)}
               {split.sampling_applied ? " (stratified)" : ""}
             </div>
           </div>
+
           <div className="bg-slate-50 rounded-lg p-3 border border-slate-100">
-            <div className="text-slate-500">Test Dönemi (Holdout)</div>
+            <div className="text-slate-500">Doğrulama (Validation)</div>
+            <div className="font-semibold text-slate-900 text-sm mt-0.5">
+              {split.val_year ?? "-"} (Tam Yıl)
+            </div>
+            <div className="text-slate-500 mt-0.5">
+              {split.val_rows ? `${formatNumber(split.val_rows)} doğrulama kaydı` : "Hiperparametre & eşik ayarı"}
+            </div>
+          </div>
+
+          <div className="bg-slate-50 rounded-lg p-3 border border-slate-100">
+            <div className="text-slate-500">Nihai Test (Holdout)</div>
             <div className="font-semibold text-slate-900 text-sm mt-0.5">
               {split.test_year} (Tam Yıl)
             </div>
@@ -81,32 +126,206 @@ export default function ModelsTab({ data }) {
               {formatNumber(split.test_rows)} gerçek test kaydı
             </div>
           </div>
+
           <div className="bg-slate-50 rounded-lg p-3 border border-slate-100">
             <div className="text-slate-500">Seçilen Özellik Sayısı</div>
             <div className="font-semibold text-slate-900 text-sm mt-0.5">
               {split.selected_features_count} değişken
             </div>
-            <div className="text-slate-500 mt-0.5">
-              3 aşamalı eleme sonrası
-            </div>
+            <div className="text-slate-500 mt-0.5">3 aşamalı eleme sonrası</div>
           </div>
+
           <div className="bg-slate-50 rounded-lg p-3 border border-slate-100">
             <div className="text-slate-500">Sınıf Dengesizliği Çözümü</div>
             <div className="font-semibold text-slate-900 text-sm mt-0.5">
-              Balanced Sınıf Ağırlığı
+              Ilımlı Alpha + Eşik Çarpanı
             </div>
             <div className="text-slate-500 mt-0.5">
-              Azınlık sınıflar (Fatal/Serious) ağırlıklandırıldı
+              Parametrik ağırlık &amp; olasılık çarpanı
             </div>
           </div>
         </div>
+
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900 flex items-start gap-2">
+          <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+          <span>
+            Hiperparametre ve karar eşiği optimizasyonu 2016 doğrulama setinde Macro-F1
+            hedefiyle yapılmış, nihai değerlendirme hiç dokunulmamış 2017 test setinde
+            gerçekleştirilmiştir.
+          </span>
+        </div>
       </div>
+
+      {/* Before vs After Optimization Panel */}
+      {hasOptimization && (
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-emerald-600" />
+              <div>
+                <h3 className="text-base font-semibold text-slate-800">
+                  Optimizasyon Öncesi (Varsayılan) vs. Sonrası Karşılaştırması (Test: {split.test_year})
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Önce: varsayılan balanced ağırlık + argmax • Sonra:{" "}
+                  <code className="text-slate-700">{optSummary?.alpha_formula || "w_c = (N/(K*n_c))^alpha"}</code>{" "}
+                  + doğrulama seti eşik çarpanları
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-center">
+            <div className="xl:col-span-2 overflow-x-auto border border-slate-200 rounded-lg">
+              <table className="min-w-full text-xs text-left">
+                <thead className="bg-slate-50 text-slate-600 uppercase">
+                  <tr>
+                    <th className="px-3 py-2.5">Model</th>
+                    <th className="px-3 py-2.5 text-right">Macro-F1 (Önce → Sonra)</th>
+                    <th className="px-3 py-2.5 text-right">Accuracy (Önce → Sonra)</th>
+                    <th className="px-3 py-2.5 text-right">Fatal P / R (Önce → Sonra)</th>
+                    <th className="px-3 py-2.5">Alpha &amp; Çarpanlar (S / Se / F)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {modelList.map((m) => {
+                    const base = m.baseline_metrics;
+                    const baseMt = base?.metrics;
+                    const optMt = m.metrics;
+                    const imp = m.improvement || {};
+                    const mult = m.class_multipliers || {};
+                    const alphaVal = m.best_params?.alpha ?? "-";
+                    const deltaPositive = (imp.macro_f1_delta ?? 0) >= 0;
+                    const baseFatal = base?.per_class?.Fatal;
+                    const optFatal = m.per_class?.Fatal;
+
+                    return (
+                      <tr
+                        key={m.model_key}
+                        onClick={() => setSelectedModelKey(m.model_key)}
+                        className={`cursor-pointer transition ${
+                          selectedModelKey === m.model_key
+                            ? "bg-sky-50/70"
+                            : "hover:bg-slate-50"
+                        }`}
+                      >
+                        <td className="px-3 py-2.5 font-semibold text-slate-900">
+                          {m.display_name}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono">
+                          <span>
+                            %{((baseMt?.macro_f1 ?? 0) * 100).toFixed(2)} →{" "}
+                            <strong className="text-slate-900">
+                              %{(optMt.macro_f1 * 100).toFixed(2)}
+                            </strong>
+                          </span>
+                          <span
+                            className={`ml-1.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                              deltaPositive
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-rose-100 text-rose-800"
+                            }`}
+                          >
+                            {formatDeltaPct(imp.macro_f1_delta)}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono">
+                          %{((baseMt?.accuracy ?? 0) * 100).toFixed(2)} →{" "}
+                          <strong>%{(optMt.accuracy * 100).toFixed(2)}</strong>
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono text-[11px]">
+                          {baseFatal && optFatal
+                            ? `${(baseFatal.precision * 100).toFixed(1)}%/${(
+                                baseFatal.recall * 100
+                              ).toFixed(1)}% → ${(optFatal.precision * 100).toFixed(
+                                1
+                              )}%/${(optFatal.recall * 100).toFixed(1)}%`
+                            : "-"}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-slate-700">
+                          <div>α = {alphaVal}</div>
+                          <div className="text-slate-500">
+                            ×({mult.Slight ?? 1} / {mult.Serious ?? 1} / {mult.Fatal ?? 1})
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={beforeAfterChartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                  <YAxis unit="%" domain={[0, 60]} tick={{ fontSize: 11 }} />
+                  <Tooltip formatter={(v) => [`%${v}`, ""]} />
+                  <Legend wrapperStyle={{ fontSize: "11px" }} />
+                  <Bar dataKey="Önceki Macro-F1" fill="#94a3b8" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Optimize Macro-F1" fill="#059669" radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Best Hyperparameters Summary for Active Model */}
+          {activeModel?.best_params && (
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-xs space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <Sliders className="w-4 h-4 text-sky-600" />
+                  <span>
+                    Seçilen Model En İyi Hiperparametreler — {activeModel.display_name}
+                  </span>
+                </div>
+                {activeModel.validation_metrics && (
+                  <span className="text-slate-600">
+                    2016 Doğrulama Macro-F1:{" "}
+                    <strong>
+                      %{(activeModel.validation_metrics.baseline_val_macro_f1 * 100).toFixed(2)}
+                    </strong>{" "}
+                    →{" "}
+                    <strong className="text-emerald-700">
+                      %{(activeModel.validation_metrics.optimized_val_macro_f1 * 100).toFixed(2)}
+                    </strong>{" "}
+                    ({activeModel.validation_metrics.trials_evaluated} deneme, arama{" "}
+                    {activeModel.search_time_sec} sn)
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {Object.entries(activeModel.best_params).map(([k, v]) => (
+                  <span
+                    key={k}
+                    className="bg-white border border-slate-200 px-2.5 py-1 rounded-md font-mono text-[11px] text-slate-800"
+                  >
+                    <span className="text-slate-500">{k}:</span>{" "}
+                    <strong>{v === null ? "None" : String(v)}</strong>
+                  </span>
+                ))}
+                {activeModel.class_multipliers && (
+                  <span className="bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md font-mono text-[11px] text-sky-900">
+                    <span className="text-sky-700">çarpanlar:</span>{" "}
+                    <strong>
+                      Slight={activeModel.class_multipliers.Slight}, Serious=
+                      {activeModel.class_multipliers.Serious}, Fatal=
+                      {activeModel.class_multipliers.Fatal}
+                    </strong>
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Model Comparison Table & Bar Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
           <h3 className="text-base font-semibold text-slate-800">
-            Model Performans Karşılaştırması (Test: {split.test_year})
+            Optimize Model Performans Karşılaştırması (Test: {split.test_year})
           </h3>
           <div className="overflow-x-auto border border-slate-200 rounded-lg">
             <table className="min-w-full text-xs text-left">
@@ -185,17 +404,45 @@ export default function ModelsTab({ data }) {
             <h3 className="text-base font-semibold text-slate-800">
               Confusion Matrix &amp; Sınıf Bazlı Metrikler
             </h3>
-            <select
-              value={selectedModelKey}
-              onChange={(e) => setSelectedModelKey(e.target.value)}
-              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-medium"
-            >
-              {modelList.map((m) => (
-                <option key={m.model_key} value={m.model_key}>
-                  {m.display_name}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap items-center gap-2">
+              {activeModel?.baseline_metrics && (
+                <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setCmMode("optimized")}
+                    className={`px-2.5 py-1 rounded-md font-medium transition ${
+                      cmMode === "optimized"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    Optimize Edilmiş
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCmMode("baseline")}
+                    className={`px-2.5 py-1 rounded-md font-medium transition ${
+                      cmMode === "baseline"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    Önceki (Varsayılan)
+                  </button>
+                </div>
+              )}
+              <select
+                value={selectedModelKey}
+                onChange={(e) => setSelectedModelKey(e.target.value)}
+                className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-medium"
+              >
+                {modelList.map((m) => (
+                  <option key={m.model_key} value={m.model_key}>
+                    {m.display_name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {cm && (
@@ -262,7 +509,7 @@ export default function ModelsTab({ data }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {Object.entries(activeModel?.per_class || {}).map(([cls, vals]) => (
+                {Object.entries(perClass).map(([cls, vals]) => (
                   <tr key={cls}>
                     <td className="px-3 py-2 font-medium">{cls}</td>
                     <td className="px-3 py-2 text-right font-mono">{vals.precision.toFixed(4)}</td>

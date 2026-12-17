@@ -34,7 +34,7 @@ def run_stage1_and_stage2(
         res = run_chi_square_test(stat_df, col)
         chi2_results.append(res)
 
-    # Mutual Information on a stratified sample (up to 100k rows) for speed
+
     sample_n = min(100_000, len(train_df))
     if sample_n < len(train_df):
         _, mi_df = train_test_split(
@@ -64,6 +64,7 @@ def run_stage1_and_stage2(
 
     ordered_cols = cat_cols_present + num_cols_present
     mi_scores = mutual_info_classif(
+
         X_enc[ordered_cols].values,
         mi_df["target"].values,
         discrete_features=discrete_mask,

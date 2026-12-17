@@ -128,7 +128,12 @@ export default function App() {
             {activeTab === "analysis" && <StatisticalAnalysisTab data={analysisData} />}
             {activeTab === "map" && <MapTab filterOptions={filterOptions} />}
             {activeTab === "models" && <ModelsTab data={modelsData} />}
-            {activeTab === "predict" && <PredictionTab filterOptions={filterOptions} />}
+            {activeTab === "predict" && (
+              <PredictionTab
+                filterOptions={filterOptions}
+                bestModelKey={modelsData?.metrics?.best_model_by_macro_f1}
+              />
+            )}
           </>
         )}
       </main>

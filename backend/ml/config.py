@@ -12,15 +12,14 @@ INT_TO_SEVERITY = {0: "Slight", 1: "Serious", 2: "Fatal"}
 
 # Temporal split & configurable training volume
 TEST_YEAR = 2017
-# Using recent years (2012-2016) or all (2005-2016) is configurable via env/CLI.
-# Default uses all 2005-2016 for temporal training with a configurable max-row cap
-# (None = all rows) and memory-friendly categorical dtypes.
+VAL_YEAR = 2016
+# Using 2005-2015 for training, 2016 for validation (hyperparameter & threshold tuning),
+# and 2017 as untouched holdout test.
 TRAIN_START_YEAR = 2005
-TRAIN_END_YEAR = 2016
-# Optional stratified sample size for fast iterative runs; None uses full training split
-# (With 1.9M rows, RF/XGBoost/LogReg with n_jobs=-1 and float32 can still take long if 1.9M x 50 cols,
-# so we allow configurable sampling per model or full split - let's benchmark & keep configurable!)
+TRAIN_END_YEAR = 2015
 DEFAULT_MAX_TRAIN_ROWS = 400_000
+DEFAULT_SEARCH_TRAIN_ROWS = 180_000
+ALPHA_CANDIDATES = [0.0, 0.25, 0.4, 0.55, 0.7, 1.0]
 
 MISSING_STRINGS = {
     "Data missing or out of range",
@@ -133,7 +132,7 @@ STAGE1_EXCLUSIONS = [
     {
         "feature": "Year",
         "category": "Zamansal Ayrım Değişkeni",
-        "reason": "2005-2016 eğitim / 2017 test ayrımında kullanılır; gelecek yıllara genelleme için modele dahil edilmez.",
+        "reason": "2005-2015 eğitim / 2016 doğrulama / 2017 test ayrımında kullanılır; gelecek yıllara genelleme için modele dahil edilmez.",
     },
 ]
 

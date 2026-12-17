@@ -185,20 +185,39 @@ def predict_severity(payload: PredictRequest) -> Dict[str, Any]:
     input_df = pd.DataFrame([{col: raw_row[col] for col in selected_features}])
     pipeline = STATE["models"][model_key]
     probs = pipeline.predict_proba(input_df)[0]
-    pred_idx = int(probs.argmax())
+
+    model_info = STATE["metrics"]["models"][model_key]
+    multipliers = model_info.get(
+        "class_multipliers",
+        {"Slight": 1.0, "Serious": 1.0, "Fatal": 1.0},
+    )
+
+    adjusted_scores = [
+        float(probs[i]) * float(multipliers.get(SEVERITY_ORDER[i], 1.0))
+        for i in range(len(SEVERITY_ORDER))
+    ]
+    pred_idx = int(max(range(len(SEVERITY_ORDER)), key=lambda i: adjusted_scores[i]))
     pred_label = INT_TO_SEVERITY[pred_idx]
 
     prob_dict = {
         SEVERITY_ORDER[i]: round(float(probs[i]), 4)
         for i in range(len(SEVERITY_ORDER))
     }
+    adjusted_dict = {
+        SEVERITY_ORDER[i]: round(float(adjusted_scores[i]), 4)
+        for i in range(len(SEVERITY_ORDER))
+    }
 
-    model_info = STATE["metrics"]["models"][model_key]
     return {
         "model_key": model_key,
         "model_display_name": model_info["display_name"],
         "predicted_severity": pred_label,
         "probabilities": prob_dict,
+        "class_multipliers": {
+            sev: round(float(multipliers.get(sev, 1.0)), 4)
+            for sev in SEVERITY_ORDER
+        },
+        "adjusted_scores": adjusted_dict,
         "input_used": {col: raw_row[col] for col in selected_features},
         "methodological_note": (
             "Bu tahmin, seçilen koşullarda kaza olma ihtimalini değil, gerçekleşmiş bir "

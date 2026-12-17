@@ -94,22 +94,22 @@ def load_and_preprocess(
 
     total_raw_rows = int(len(df))
 
-    # Target encoding
+    # Hedef değişken encodelanması
     df = df[df[TARGET_COL].isin(SEVERITY_TO_INT.keys())].copy()
     df["target"] = df[TARGET_COL].map(SEVERITY_TO_INT).astype("int8")
 
-    # Derive Month from Date (YYYY-MM-DD)
+    # Date sütunundan ay üretme kısmı
     parsed_month = pd.to_numeric(df["Date"].str.slice(5, 7), errors="coerce")
     month_missing = int(parsed_month.isna().sum())
     df["Month"] = parsed_month.fillna(parsed_month.median()).astype("int8")
 
-    # Derive Hour from Time (HH:MM)
+    # HH:MM formatındaki time'dan saat üretme
     parsed_hour = pd.to_numeric(df["Time"].str.slice(0, 2), errors="coerce")
     parsed_hour = parsed_hour.where((parsed_hour >= 0) & (parsed_hour <= 23))
     hour_missing = int(parsed_hour.isna().sum())
     df["Hour"] = parsed_hour.fillna(parsed_hour.median()).astype("int8")
 
-    # Clean Speed_limit (0.0 or missing -> NaN -> median imputed, kept float32 for pipeline)
+    # NaN speedlimitlerin medyan ile doldurulması
     invalid_speed = df["Speed_limit"].isna() | (df["Speed_limit"] <= 0)
     speed_missing = int(invalid_speed.sum())
     df["Speed_limit"] = df["Speed_limit"].where(~invalid_speed, np.nan).astype("float32")

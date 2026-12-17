@@ -8,9 +8,9 @@ import {
   translateValue,
 } from "../labels";
 
-export default function PredictionTab({ filterOptions }) {
+export default function PredictionTab({ filterOptions, bestModelKey = "random_forest" }) {
   const [form, setForm] = useState({
-    model_key: "random_forest",
+    model_key: bestModelKey || "random_forest",
     "1st_Road_Class": "A",
     Road_Type: "Single carriageway",
     Speed_limit: 30,
@@ -84,9 +84,15 @@ export default function PredictionTab({ filterOptions }) {
               onChange={(e) => updateField("model_key", e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 bg-slate-50 font-medium"
             >
-              <option value="random_forest">Random Forest (En Yüksek Macro-F1)</option>
-              <option value="xgboost">XGBoost</option>
-              <option value="logistic_regression">Lojistik Regresyon (Baseline)</option>
+              <option value="random_forest">
+                Random Forest{bestModelKey === "random_forest" ? " (En Yüksek Macro-F1)" : ""}
+              </option>
+              <option value="xgboost">
+                XGBoost{bestModelKey === "xgboost" ? " (En Yüksek Macro-F1)" : ""}
+              </option>
+              <option value="logistic_regression">
+                Lojistik Regresyon (Baseline){bestModelKey === "logistic_regression" ? " (En Yüksek Macro-F1)" : ""}
+              </option>
             </select>
           </div>
 
@@ -350,14 +356,27 @@ export default function PredictionTab({ filterOptions }) {
                   );
                 })}
               </div>
+
+              {result.class_multipliers && (
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-600 space-y-1">
+                  <div className="font-semibold text-slate-700">
+                    Uygulanan Karar Eşiği Çarpanları (2016 Doğrulama Ayarlı)
+                  </div>
+                  <div className="font-mono">
+                    Slight ×{result.class_multipliers.Slight} • Serious ×
+                    {result.class_multipliers.Serious} • Fatal ×
+                    {result.class_multipliers.Fatal}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
 
         <div className="text-[11px] text-slate-400 border-t border-slate-100 pt-3">
-          Not: Sınıf dengesizliğini telafi etmek amacıyla modeller{" "}
-          <code className="text-slate-600">balanced</code> sınıf ağırlıklarıyla eğitilmiştir;
-          bu nedenle olasılıklar ham popülasyon oranlarından farklı kalibre edilmiş olabilir.
+          Not: Sınıf dengesizliğini yönetmek amacıyla modeller parametrik{" "}
+          <code className="text-slate-600">alpha</code> sınıf ağırlıklarıyla eğitilmiş ve
+          karar eşiği 2016 doğrulama setinde Macro-F1 hedefiyle kalibre edilmiştir.
         </div>
       </div>
     </div>
