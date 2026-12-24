@@ -42,18 +42,27 @@ def main() -> None:
     args = parser.parse_args()
 
     t_start = time.perf_counter()
-    print("[1/3] Veri yükleniyor ve ön işleme yapılıyor...")
-    df, preprocess_summary = load_and_preprocess(build_sqlite=not args.skip_sqlite)
+    print("[1/3] Veri yukleniyor, Vehicle_Information.csv gruplaniyor ve on isleme yapiliyor...")
+    df, preprocess_summary = load_and_preprocess(
+        build_sqlite=not args.skip_sqlite,
+        include_vehicles=True,
+    )
     print(
-        f"      Temiz satır: {preprocess_summary['total_clean_rows']:,} "
+        f"      Temiz kaza satiri: {preprocess_summary['total_clean_rows']:,} "
         f"({preprocess_summary['year_min']}-{preprocess_summary['year_max']})"
     )
+    veh_info = preprocess_summary.get("vehicle_integration")
+    if veh_info:
+        print(
+            f"      Arac eslesmesi: {veh_info['matched_accidents']:,} / "
+            f"{veh_info['total_accidents']:,} (%{veh_info['overall_match_rate_pct']:.2f})"
+        )
 
-    print("[2/3] Keşifsel ve istatistiksel analizler (Ki-Kare, Cramér's V) hesaplanıyor...")
+    print("[2/3] Kesifsel ve istatistiksel analizler (Ki-Kare, Cramer's V) hesaplaniyor...")
     analytics = generate_analytics(df, preprocess_summary)
-    print(f"      {len(analytics['chi_square_tests'])} istatistiksel test tamamlandı.")
+    print(f"      {len(analytics['chi_square_tests'])} istatistiksel test tamamlandi.")
 
-    print("[3/3] 3'lü zamansal ayrım, hiperparametre/eşik optimizasyonu ve ML eğitimi...")
+    print("[3/3] 3 asamali egitim (Yol/Cevre -> Optimize -> +Arac Optimize) baslatiliyor...")
     metrics = run_training_pipeline(
         df,
         train_start_year=args.train_start_year,
@@ -62,33 +71,37 @@ def main() -> None:
         test_year=args.test_year,
         max_train_rows=args.max_train_rows,
         search_train_rows=args.search_train_rows,
+        preprocess_summary=preprocess_summary,
     )
 
-    print("\n=== Eğitim, Doğrulama ve Nihai Test Özeti ===")
+    print("\n=== 3 Asamali Karsilastirma Ozeti (Test Yili) ===")
     si = metrics["split_info"]
     print(
-        f"Eğitim ({si['train_years']}): {si['train_used_rows']:,} (havuz: {si['train_pool_rows']:,}) | "
-        f"Doğrulama ({si['val_year']}): {si['val_rows']:,} | "
+        f"Egitim ({si['train_years']}): {si['train_used_rows']:,} (havuz: {si['train_pool_rows']:,}) | "
+        f"Dogrulama ({si['val_year']}): {si['val_rows']:,} | "
         f"Test ({si['test_year']}): {si['test_rows']:,}"
     )
-    for _, m in metrics["models"].items():
-        b_mt = m["baseline_metrics"]["metrics"]
-        o_mt = m["metrics"]
-        imp = m["improvement"]
-        mult = m["class_multipliers"]
-        print(
-            f"- {m['display_name']}:\n"
-            f"    Once  -> Acc={b_mt['accuracy']:.4f}, Macro-F1={b_mt['macro_f1']:.4f}, "
-            f"Weighted-F1={b_mt['weighted_f1']:.4f}, "
-            f"Fatal P/R={m['baseline_metrics']['per_class']['Fatal']['precision']:.4f}/"
-            f"{m['baseline_metrics']['per_class']['Fatal']['recall']:.4f}\n"
-            f"    Sonra -> Acc={o_mt['accuracy']:.4f}, Macro-F1={o_mt['macro_f1']:.4f} "
-            f"(delta={imp['macro_f1_delta']:+.4f}), Weighted-F1={o_mt['weighted_f1']:.4f}, "
-            f"Fatal P/R={m['per_class']['Fatal']['precision']:.4f}/{m['per_class']['Fatal']['recall']:.4f}\n"
-            f"    Params: {m['best_params']} | Multipliers: {mult}"
-        )
-    print(f"En iyi model (Macro-F1): {metrics['best_model_by_macro_f1']}")
-    print(f"Toplam süre: {time.perf_counter() - t_start:.1f}s")
+    print(f"Secilen ozellik sayisi: {si['selected_features_count']} (arac: {len(si['vehicle_selected_features'])})")
+    prog = metrics["progression_comparison"]["models"]
+    for mk in ["logistic_regression", "random_forest", "xgboost"]:
+        pm = prog[mk]
+        print(f"\n- {pm['display_name']}:")
+        for st_key, st_name in [
+            ("accident_only_baseline", "Asama 1 (Yol Base)"),
+            ("accident_only_optimized", "Asama 2 (Yol Opt) "),
+            ("with_vehicle_optimized", "Asama 3 (+Arac)   "),
+        ]:
+            st = pm[st_key]
+            mt = st["metrics"]
+            pc = st["per_class"]
+            print(
+                f"    {st_name} | Acc={mt['accuracy']:.4f} MF1={mt['macro_f1']:.4f} | "
+                f"Slight F1={pc['Slight']['f1']:.4f} (P={pc['Slight']['precision']:.4f}/R={pc['Slight']['recall']:.4f}) | "
+                f"Serious F1={pc['Serious']['f1']:.4f} (P={pc['Serious']['precision']:.4f}/R={pc['Serious']['recall']:.4f}) | "
+                f"Fatal F1={pc['Fatal']['f1']:.4f} (P={pc['Fatal']['precision']:.4f}/R={pc['Fatal']['recall']:.4f})"
+            )
+    print(f"\nEn iyi model (Macro-F1): {metrics['best_model_by_macro_f1']}")
+    print(f"Toplam sure: {time.perf_counter() - t_start:.1f}s")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_PATH = ROOT_DIR / "data" / "Accident_Information.csv"
+VEHICLE_DATA_PATH = ROOT_DIR / "data" / "Vehicle_Information.csv"
 ARTIFACTS_DIR = ROOT_DIR / "backend" / "artifacts"
 DB_PATH = ARTIFACTS_DIR / "accidents.db"
 
@@ -11,12 +12,11 @@ SEVERITY_TO_INT = {"Slight": 0, "Serious": 1, "Fatal": 2}
 INT_TO_SEVERITY = {0: "Slight", 1: "Serious", 2: "Fatal"}
 
 # Temporal split & configurable training volume
-TEST_YEAR = 2017
-VAL_YEAR = 2016
-# Using 2005-2015 for training, 2016 for validation (hyperparameter & threshold tuning),
-# and 2017 as untouched holdout test.
+# Vehicle_Information.csv covers 2004-2016 (0% match in 2017; 100% match in 2015 & 2016).
 TRAIN_START_YEAR = 2005
-TRAIN_END_YEAR = 2015
+TRAIN_END_YEAR = 2014
+VAL_YEAR = 2015
+TEST_YEAR = 2016
 DEFAULT_MAX_TRAIN_ROWS = 400_000
 DEFAULT_SEARCH_TRAIN_ROWS = 180_000
 ALPHA_CANDIDATES = [0.0, 0.25, 0.4, 0.55, 0.7, 1.0]
@@ -132,7 +132,7 @@ STAGE1_EXCLUSIONS = [
     {
         "feature": "Year",
         "category": "Zamansal Ayrım Değişkeni",
-        "reason": "2005-2015 eğitim / 2016 doğrulama / 2017 test ayrımında kullanılır; gelecek yıllara genelleme için modele dahil edilmez.",
+        "reason": "2005-2014 eğitim / 2015 doğrulama / 2016 test ayrımında kullanılır (Vehicle_Information.csv 2004-2016 dönemini kapsadığı için); gelecek yıllara genelleme için modele dahil edilmez.",
     },
 ]
 
@@ -151,13 +151,31 @@ CATEGORICAL_CANDIDATES = [
     "Pedestrian_Crossing-Physical_Facilities",
 ]
 
-NUMERIC_CANDIDATES = [
+ACCIDENT_NUMERIC_CANDIDATES = [
     "Speed_limit",
     "Number_of_Vehicles",
     "Hour",
     "Month",
 ]
 
+VEHICLE_BINARY_CANDIDATES = [
+    "has_motorcycle",
+    "has_bicycle",
+    "has_hgv_or_bus",
+    "any_skidding_or_overturning",
+    "any_left_carriageway",
+    "has_front_impact",
+]
+
+VEHICLE_CONTINUOUS_CANDIDATES = [
+    "mean_driver_age",
+    "mean_vehicle_age",
+    "max_engine_cc",
+]
+
+VEHICLE_CANDIDATES = VEHICLE_BINARY_CANDIDATES + VEHICLE_CONTINUOUS_CANDIDATES
+NUMERIC_CANDIDATES = ACCIDENT_NUMERIC_CANDIDATES + VEHICLE_CANDIDATES
+ACCIDENT_ONLY_CANDIDATES = CATEGORICAL_CANDIDATES + ACCIDENT_NUMERIC_CANDIDATES
 ALL_CANDIDATE_FEATURES = CATEGORICAL_CANDIDATES + NUMERIC_CANDIDATES
 
 ANALYSIS_DIMENSIONS = [

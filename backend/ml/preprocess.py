@@ -11,7 +11,70 @@ from backend.ml.config import (
     MISSING_STRINGS,
     SEVERITY_TO_INT,
     TARGET_COL,
+    VEHICLE_BINARY_CANDIDATES,
+    VEHICLE_CONTINUOUS_CANDIDATES,
+    VEHICLE_DATA_PATH,
 )
+
+
+AGE_BAND_MIDPOINTS = {
+    "0 - 5": 2.5,
+    "6 - 10": 8.0,
+    "11 - 15": 13.0,
+    "16 - 20": 18.0,
+    "21 - 25": 23.0,
+    "26 - 35": 30.5,
+    "36 - 45": 40.5,
+    "46 - 55": 50.5,
+    "56 - 65": 60.5,
+    "66 - 75": 70.5,
+    "Over 75": 80.0,
+}
+
+MOTORCYCLE_TYPES = {
+    "Motorcycle over 500cc",
+    "Motorcycle 125cc and under",
+    "Motorcycle 50cc and under",
+    "Motorcycle over 125cc and up to 500cc",
+    "Motorcycle - unknown cc",
+    "Electric motorcycle",
+}
+
+HGV_OR_BUS_TYPES = {
+    "Bus or coach (17 or more pass seats)",
+    "Minibus (8 - 16 passenger seats)",
+    "Goods 7.5 tonnes mgw and over",
+    "Goods over 3.5t. and under 7.5t",
+    "Goods vehicle - unknown weight",
+}
+
+SKIDDING_OVERTURNING_VALUES = {
+    "Skidded",
+    "Skidded and overturned",
+    "Overturned",
+    "Jackknifed",
+    "Jackknifed and overturned",
+}
+
+NOT_LEFT_CARRIAGEWAY_VALUES = {
+    "Did not leave carriageway",
+    "Data missing or out of range",
+    "",
+    "NA",
+    "None",
+}
+
+VEHICLE_USECOLS = [
+    "Accident_Index",
+    "Vehicle_Type",
+    "Age_Band_of_Driver",
+    "Age_of_Vehicle",
+    "Engine_Capacity_.CC.",
+    "Skidding_and_Overturning",
+    "Vehicle_Leaving_Carriageway",
+    "X1st_Point_of_Impact",
+    "Year",
+]
 
 
 RAW_USECOLS = [
@@ -56,8 +119,77 @@ def _clean_code_categorical(s: pd.Series) -> Tuple[pd.Series, int]:
     return cleaned.astype("category"), missing_count
 
 
+def load_and_aggregate_vehicles() -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    """Load Vehicle_Information.csv (latin1, preserving 'None') and aggregate to 1 row per Accident_Index."""
+    vdf = pd.read_csv(
+        VEHICLE_DATA_PATH,
+        usecols=VEHICLE_USECOLS,
+        encoding="latin1",
+        keep_default_na=False,
+        dtype=str,
+        low_memory=False,
+    )
+    raw_rows = int(len(vdf))
+    vdf["Year"] = pd.to_numeric(vdf["Year"], errors="coerce")
+    vdf = vdf[vdf["Year"] >= 2005].copy()
+    filtered_rows = int(len(vdf))
+
+    vtype = vdf["Vehicle_Type"].str.strip()
+    skid = vdf["Skidding_and_Overturning"].str.strip()
+    leave = vdf["Vehicle_Leaving_Carriageway"].str.strip()
+    impact = vdf["X1st_Point_of_Impact"].str.strip()
+    age_band = vdf["Age_Band_of_Driver"].str.strip()
+
+    vdf["has_motorcycle"] = vtype.isin(MOTORCYCLE_TYPES).astype("int8")
+    vdf["has_bicycle"] = (vtype == "Pedal cycle").astype("int8")
+    vdf["has_hgv_or_bus"] = vtype.isin(HGV_OR_BUS_TYPES).astype("int8")
+    vdf["any_skidding_or_overturning"] = skid.isin(SKIDDING_OVERTURNING_VALUES).astype("int8")
+    vdf["any_left_carriageway"] = (~leave.isin(NOT_LEFT_CARRIAGEWAY_VALUES)).astype("int8")
+    vdf["has_front_impact"] = (impact == "Front").astype("int8")
+
+    driver_age = age_band.map(AGE_BAND_MIDPOINTS).astype("float32")
+    veh_age = pd.to_numeric(vdf["Age_of_Vehicle"], errors="coerce")
+    veh_age = veh_age.where((veh_age >= 1) & (veh_age <= 50), np.nan).astype("float32")
+    eng_cc = pd.to_numeric(vdf["Engine_Capacity_.CC."], errors="coerce")
+    eng_cc = eng_cc.where((eng_cc >= 50) & (eng_cc <= 16000), np.nan).astype("float32")
+
+    vdf["driver_age_num"] = driver_age
+    vdf["vehicle_age_num"] = veh_age
+    vdf["engine_cc_num"] = eng_cc
+
+    agg_df = (
+        vdf.groupby("Accident_Index", sort=False)
+        .agg(
+            has_motorcycle=("has_motorcycle", "max"),
+            has_bicycle=("has_bicycle", "max"),
+            has_hgv_or_bus=("has_hgv_or_bus", "max"),
+            any_skidding_or_overturning=("any_skidding_or_overturning", "max"),
+            any_left_carriageway=("any_left_carriageway", "max"),
+            has_front_impact=("has_front_impact", "max"),
+            mean_driver_age=("driver_age_num", "mean"),
+            mean_vehicle_age=("vehicle_age_num", "mean"),
+            max_engine_cc=("engine_cc_num", "max"),
+        )
+        .reset_index()
+    )
+    agg_df["Accident_Index"] = agg_df["Accident_Index"].astype("string")
+    agg_df["_veh_matched"] = np.int8(1)
+    for col in VEHICLE_CONTINUOUS_CANDIDATES:
+        agg_df[col] = agg_df[col].astype("float32")
+
+    raw_stats = {
+        "vehicle_file": VEHICLE_DATA_PATH.name,
+        "vehicle_raw_rows": raw_rows,
+        "vehicle_rows_2005_plus": filtered_rows,
+        "unique_accidents_in_vehicle": int(len(agg_df)),
+        "encoding": "latin1 (keep_default_na=False)",
+    }
+    return agg_df, raw_stats
+
+
 def load_and_preprocess(
     build_sqlite: bool = True,
+    include_vehicles: bool = True,
 ) -> Tuple[pd.DataFrame, Dict[str, Any]]:
     """Load Accident_Information.csv with memory-efficient types, clean values, and optionally build SQLite."""
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -149,6 +281,45 @@ def load_and_preprocess(
         "year_max": int(df["Year"].max()),
         "missing_and_invalid_counts": missing_report,
     }
+
+    if include_vehicles and VEHICLE_DATA_PATH.exists():
+        pre_merge_rows = len(df)
+        veh_agg, veh_stats = load_and_aggregate_vehicles()
+        df["Accident_Index"] = df["Accident_Index"].astype("string")
+        df = df.merge(veh_agg, on="Accident_Index", how="left")
+        if len(df) != pre_merge_rows:
+            raise ValueError(
+                f"Vehicle merge row count mismatch: before={pre_merge_rows}, after={len(df)}"
+            )
+
+        matched_mask = df["_veh_matched"].notna()
+        matched_total = int(matched_mask.sum())
+        match_rate_by_year = {}
+        for yr, grp in df.groupby("Year"):
+            yr_cnt = int(len(grp))
+            yr_match = int(grp["_veh_matched"].notna().sum())
+            match_rate_by_year[str(int(yr))] = {
+                "matched": yr_match,
+                "total": yr_cnt,
+                "rate_pct": round(yr_match / yr_cnt * 100, 2) if yr_cnt else 0.0,
+            }
+        df.drop(columns=["_veh_matched"], inplace=True)
+
+        # Unmatched accidents get 0 for binary flags; continuous features stay NaN
+        # so sklearn Pipeline SimpleImputer(strategy="median") imputes strictly from train split.
+        for col in VEHICLE_BINARY_CANDIDATES:
+            df[col] = df[col].fillna(0).astype("int8")
+        for col in VEHICLE_CONTINUOUS_CANDIDATES:
+            missing_report[col] = int(df[col].isna().sum())
+            df[col] = df[col].astype("float32")
+
+        preprocess_summary["vehicle_integration"] = {
+            **veh_stats,
+            "matched_accidents": matched_total,
+            "total_accidents": int(len(df)),
+            "overall_match_rate_pct": round(matched_total / len(df) * 100, 2),
+            "match_rate_by_year": match_rate_by_year,
+        }
 
     if build_sqlite:
         _build_sqlite_db(df)

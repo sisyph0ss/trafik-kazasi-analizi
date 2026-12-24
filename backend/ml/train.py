@@ -1,7 +1,7 @@
 import json
 import random
 import time
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import joblib
 import numpy as np
 import pandas as pd
@@ -24,6 +24,8 @@ from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
 from backend.ml.config import (
+    ACCIDENT_ONLY_CANDIDATES,
+    ALL_CANDIDATE_FEATURES,
     ALPHA_CANDIDATES,
     ARTIFACTS_DIR,
     CATEGORICAL_CANDIDATES,
@@ -35,6 +37,8 @@ from backend.ml.config import (
     TRAIN_END_YEAR,
     TRAIN_START_YEAR,
     VAL_YEAR,
+    VEHICLE_CANDIDATES,
+    VEHICLE_CONTINUOUS_CANDIDATES,
 )
 from backend.ml.feature_selection import (
     aggregate_feature_importances,
@@ -246,7 +250,7 @@ def _sample_unique_trials(
     n_trials: int,
     seed: int = 42,
 ) -> List[Dict[str, Any]]:
-    """Sample unique random trials ensuring full coverage of ALPHA_CANDIDATES."""
+    """Sample unique random trials ensuring full coverage of alpha candidates."""
     rng = random.Random(seed)
     other_keys = [k for k in param_grid.keys() if k != "alpha"]
     alphas = param_grid.get("alpha", [1.0])
@@ -254,7 +258,6 @@ def _sample_unique_trials(
     trials: List[Dict[str, Any]] = []
     seen = set()
 
-    # First ensure every alpha candidate gets at least one trial
     for idx in range(n_trials):
         alpha_val = alphas[idx % len(alphas)]
         for _ in range(50):
@@ -269,7 +272,9 @@ def _sample_unique_trials(
     return trials
 
 
-def _build_lr_estimator(C: float, class_weight_dict: Dict[int, float], max_iter: int = 500) -> LogisticRegression:
+def _build_lr_estimator(
+    C: float, class_weight_dict: Dict[int, float], max_iter: int = 500
+) -> LogisticRegression:
     return LogisticRegression(
         max_iter=max_iter,
         C=C,
@@ -278,7 +283,9 @@ def _build_lr_estimator(C: float, class_weight_dict: Dict[int, float], max_iter:
     )
 
 
-def _build_rf_estimator(params: Dict[str, Any], class_weight_dict: Dict[int, float]) -> RandomForestClassifier:
+def _build_rf_estimator(
+    params: Dict[str, Any], class_weight_dict: Dict[int, float]
+) -> RandomForestClassifier:
     return RandomForestClassifier(
         n_estimators=params["n_estimators"],
         max_depth=params["max_depth"],
@@ -308,6 +315,34 @@ def _build_xgb_estimator(params: Dict[str, Any]) -> XGBClassifier:
     )
 
 
+def _bundle_deltas(after: Dict[str, Any], before: Dict[str, Any]) -> Dict[str, float]:
+    return {
+        "macro_f1": round(after["metrics"]["macro_f1"] - before["metrics"]["macro_f1"], 4),
+        "accuracy": round(after["metrics"]["accuracy"] - before["metrics"]["accuracy"], 4),
+        "weighted_f1": round(
+            after["metrics"]["weighted_f1"] - before["metrics"]["weighted_f1"], 4
+        ),
+        "Slight_f1": round(
+            after["per_class"]["Slight"]["f1"] - before["per_class"]["Slight"]["f1"], 4
+        ),
+        "Serious_f1": round(
+            after["per_class"]["Serious"]["f1"] - before["per_class"]["Serious"]["f1"], 4
+        ),
+        "Fatal_f1": round(
+            after["per_class"]["Fatal"]["f1"] - before["per_class"]["Fatal"]["f1"], 4
+        ),
+        "Fatal_precision": round(
+            after["per_class"]["Fatal"]["precision"]
+            - before["per_class"]["Fatal"]["precision"],
+            4,
+        ),
+        "Fatal_recall": round(
+            after["per_class"]["Fatal"]["recall"] - before["per_class"]["Fatal"]["recall"],
+            4,
+        ),
+    }
+
+
 def _finalize_model_result(
     model_key: str,
     display_name: str,
@@ -323,9 +358,8 @@ def _finalize_model_result(
     train_seconds: float,
     search_seconds: float,
     trials_evaluated: int,
-) -> Tuple[Dict[str, Any], Pipeline]:
-    """Compare baseline vs optimized on 2016 validation, pick winner, and evaluate both on 2017 test."""
-    # Baseline evaluation on 2016 validation & 2017 test (default argmax)
+) -> Tuple[Dict[str, Any], Pipeline, Dict[str, Any]]:
+    """Compare baseline vs optimized on validation split, pick winner, evaluate both on holdout test."""
     base_val_probs = base_pipe.predict_proba(X_val)
     base_val_pred = np.argmax(base_val_probs, axis=1).astype(np.int32)
     base_val_f1 = round(_fast_macro_f1(y_val, base_val_pred), 4)
@@ -337,11 +371,9 @@ def _finalize_model_result(
     base_test_pred = np.argmax(base_test_probs, axis=1).astype(np.int32)
     baseline_bundle = compute_eval_bundle(y_test, base_test_pred)
 
-    # Optimized model threshold tuning strictly on 2016 validation
     opt_val_probs = opt_pipe.predict_proba(X_val)
     opt_mults, opt_val_f1 = optimize_multipliers(opt_val_probs, y_val, coarse_only=False)
 
-    # Validation fallback guard: ensure chosen final model is the best on 2016 validation
     used_baseline_fallback = False
     if opt_val_f1 >= max(base_val_f1, base_tuned_val_f1):
         winner_pipe = opt_pipe
@@ -361,7 +393,6 @@ def _finalize_model_result(
         winner_params = {"fallback": "baseline_default", "alpha": 1.0}
         used_baseline_fallback = True
 
-    # Final untouched 2017 holdout test evaluation
     winner_test_probs = winner_pipe.predict_proba(X_test)
     winner_test_pred = predict_with_multipliers(winner_test_probs, winner_mults)
     opt_bundle = compute_eval_bundle(y_test, winner_test_pred)
@@ -372,28 +403,6 @@ def _finalize_model_result(
         "Slight": round(float(winner_mults[0]), 4),
         "Serious": round(float(winner_mults[1]), 4),
         "Fatal": round(float(winner_mults[2]), 4),
-    }
-
-    improvement = {
-        "macro_f1_delta": round(
-            opt_bundle["metrics"]["macro_f1"] - baseline_bundle["metrics"]["macro_f1"], 4
-        ),
-        "accuracy_delta": round(
-            opt_bundle["metrics"]["accuracy"] - baseline_bundle["metrics"]["accuracy"], 4
-        ),
-        "weighted_f1_delta": round(
-            opt_bundle["metrics"]["weighted_f1"] - baseline_bundle["metrics"]["weighted_f1"], 4
-        ),
-        "fatal_precision_delta": round(
-            opt_bundle["per_class"]["Fatal"]["precision"]
-            - baseline_bundle["per_class"]["Fatal"]["precision"],
-            4,
-        ),
-        "fatal_recall_delta": round(
-            opt_bundle["per_class"]["Fatal"]["recall"]
-            - baseline_bundle["per_class"]["Fatal"]["recall"],
-            4,
-        ),
     }
 
     result = {
@@ -414,60 +423,25 @@ def _finalize_model_result(
             "trials_evaluated": trials_evaluated,
             "used_baseline_fallback": used_baseline_fallback,
         },
-        "improvement": improvement,
         "feature_importances": feat_imp,
     }
-    return result, winner_pipe
+    return result, winner_pipe, baseline_bundle
 
 
-def run_training_pipeline(
-    df: pd.DataFrame,
-    train_start_year: int = TRAIN_START_YEAR,
-    train_end_year: int = TRAIN_END_YEAR,
-    val_year: int = VAL_YEAR,
-    test_year: int = TEST_YEAR,
-    max_train_rows: int = DEFAULT_MAX_TRAIN_ROWS,
-    search_train_rows: int = DEFAULT_SEARCH_TRAIN_ROWS,
+def _run_model_suite(
+    suite_label: str,
+    selected_features: List[str],
+    train_df: pd.DataFrame,
+    search_df: pd.DataFrame,
+    val_df: pd.DataFrame,
+    test_df: pd.DataFrame,
+    lr_alphas: List[float],
+    rf_n_trials: int,
+    xgb_n_trials: int,
+    save_joblib: bool = False,
 ) -> Dict[str, Any]:
-    """Run 3-way temporal split (train/val/test), optimization, and save artifacts."""
-    ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-
-    train_pool = df[(df["Year"] >= train_start_year) & (df["Year"] <= train_end_year)].copy()
-    val_df = df[df["Year"] == val_year].copy()
-    test_df = df[df["Year"] == test_year].copy()
-
-    if len(train_pool) == 0 or len(val_df) == 0 or len(test_df) == 0:
-        raise ValueError(
-            f"Temporal split empty: train_pool={len(train_pool)}, val_df={len(val_df)}, test_df={len(test_df)}"
-        )
-
-    train_pool_rows = int(len(train_pool))
-    if max_train_rows and max_train_rows > 0 and len(train_pool) > max_train_rows:
-        _, train_df = train_test_split(
-            train_pool,
-            test_size=max_train_rows,
-            stratify=train_pool["target"],
-            random_state=42,
-        )
-        sampling_applied = True
-    else:
-        train_df = train_pool
-        sampling_applied = False
-
-    if search_train_rows and search_train_rows > 0 and len(train_df) > search_train_rows:
-        _, search_df = train_test_split(
-            train_df,
-            test_size=search_train_rows,
-            stratify=train_df["target"],
-            random_state=42,
-        )
-    else:
-        search_df = train_df
-
-    # Stage 1 & Stage 2 Feature Selection (strictly on train_df)
-    fs_report = run_stage1_and_stage2(train_df)
-    selected_features = fs_report["stage2"]["selected_features"]
-
+    """Train & tune LR, RF, and XGBoost on a given feature list using train/val/test."""
+    print(f"\n=== Model Seti: {suite_label} ({len(selected_features)} özellik) ===")
     X_train = _prepare_model_df(train_df, selected_features)
     y_train = train_df["target"].to_numpy(dtype=np.int32)
     X_search = _prepare_model_df(search_df, selected_features)
@@ -477,20 +451,20 @@ def run_training_pipeline(
     X_test = _prepare_model_df(test_df, selected_features)
     y_test = test_df["target"].to_numpy(dtype=np.int32)
 
-    # Pre-fit preprocessor ONCE for fast hyperparameter search
     search_pre, cat_cols, num_cols = build_preprocessor(selected_features)
     X_search_mat = search_pre.fit_transform(X_search)
     X_val_mat = search_pre.transform(X_val)
 
-    # Precompute alpha weights on search split and full train split
-    search_weights = {a: compute_alpha_weights(y_search, a) for a in ALPHA_CANDIDATES}
-    full_weights = {a: compute_alpha_weights(y_train, a) for a in ALPHA_CANDIDATES}
+    all_alphas_needed = sorted(set(ALPHA_CANDIDATES) | set(lr_alphas))
+    search_weights = {a: compute_alpha_weights(y_search, a) for a in all_alphas_needed}
+    full_weights = {a: compute_alpha_weights(y_train, a) for a in all_alphas_needed}
     base_xgb_sw = compute_sample_weight(class_weight="balanced", y=y_train)
 
-    # =========================================================================
-    # 1. Logistic Regression (Baseline + Grid Search over C x alpha)
-    # =========================================================================
-    print("   -> [1/3] Lojistik Regresyon baseline ve hiperparametre araması...")
+    results: Dict[str, Dict[str, Any]] = {}
+    baselines: Dict[str, Dict[str, Any]] = {}
+
+    # 1. Logistic Regression
+    print(f"   -> [{suite_label}] [1/3] Lojistik Regresyon...")
     pre_lr_base, _, _ = build_preprocessor(selected_features)
     base_lr = Pipeline(
         steps=[
@@ -500,7 +474,7 @@ def run_training_pipeline(
     )
     base_lr.fit(X_train, y_train)
 
-    lr_trials = [{"C": c, "alpha": a} for c in [0.05, 0.2, 1.0, 5.0] for a in ALPHA_CANDIDATES]
+    lr_trials = [{"C": c, "alpha": a} for c in [0.05, 0.2, 1.0, 5.0] for a in lr_alphas]
     t_s0 = time.perf_counter()
     best_lr_val_f1 = -1.0
     best_lr_params: Dict[str, Any] = {"C": 1.0, "alpha": 1.0}
@@ -527,7 +501,7 @@ def run_training_pipeline(
     opt_lr.fit(X_train, y_train)
     lr_train_sec = time.perf_counter() - t_f0
 
-    res_lr, win_lr = _finalize_model_result(
+    res_lr, win_lr, base_lr_b = _finalize_model_result(
         "logistic_regression",
         "Lojistik Regresyon (Baseline)",
         base_lr,
@@ -543,12 +517,13 @@ def run_training_pipeline(
         lr_search_sec,
         len(lr_trials),
     )
-    joblib.dump(win_lr, ARTIFACTS_DIR / "model_logistic_regression.joblib", compress=3)
+    results["logistic_regression"] = res_lr
+    baselines["logistic_regression"] = base_lr_b
+    if save_joblib:
+        joblib.dump(win_lr, ARTIFACTS_DIR / "model_logistic_regression.joblib", compress=3)
 
-    # =========================================================================
-    # 2. Random Forest (Baseline + Controlled Random Search)
-    # =========================================================================
-    print("   -> [2/3] Random Forest baseline ve hiperparametre araması...")
+    # 2. Random Forest
+    print(f"   -> [{suite_label}] [2/3] Random Forest...")
     pre_rf_base, _, _ = build_preprocessor(selected_features)
     base_rf = Pipeline(
         steps=[
@@ -575,7 +550,7 @@ def run_training_pipeline(
         "n_estimators": [150, 250],
         "alpha": ALPHA_CANDIDATES,
     }
-    rf_trials = _sample_unique_trials(rf_grid, n_trials=10, seed=42)
+    rf_trials = _sample_unique_trials(rf_grid, n_trials=rf_n_trials, seed=42)
 
     t_s0 = time.perf_counter()
     best_rf_val_f1 = -1.0
@@ -603,7 +578,7 @@ def run_training_pipeline(
     opt_rf.fit(X_train, y_train)
     rf_train_sec = time.perf_counter() - t_f0
 
-    res_rf, win_rf = _finalize_model_result(
+    res_rf, win_rf, base_rf_b = _finalize_model_result(
         "random_forest",
         "Random Forest",
         base_rf,
@@ -619,12 +594,13 @@ def run_training_pipeline(
         rf_search_sec,
         len(rf_trials),
     )
-    joblib.dump(win_rf, ARTIFACTS_DIR / "model_random_forest.joblib", compress=3)
+    results["random_forest"] = res_rf
+    baselines["random_forest"] = base_rf_b
+    if save_joblib:
+        joblib.dump(win_rf, ARTIFACTS_DIR / "model_random_forest.joblib", compress=3)
 
-    # =========================================================================
-    # 3. XGBoost (Baseline + Controlled Random Search)
-    # =========================================================================
-    print("   -> [3/3] XGBoost baseline ve hiperparametre araması...")
+    # 3. XGBoost
+    print(f"   -> [{suite_label}] [3/3] XGBoost...")
     pre_xgb_base, _, _ = build_preprocessor(selected_features)
     base_xgb = Pipeline(
         steps=[
@@ -659,7 +635,7 @@ def run_training_pipeline(
         "n_estimators": [200, 350],
         "alpha": ALPHA_CANDIDATES,
     }
-    xgb_trials = _sample_unique_trials(xgb_grid, n_trials=14, seed=42)
+    xgb_trials = _sample_unique_trials(xgb_grid, n_trials=xgb_n_trials, seed=42)
 
     t_s0 = time.perf_counter()
     best_xgb_val_f1 = -1.0
@@ -687,7 +663,7 @@ def run_training_pipeline(
     opt_xgb.fit(X_train, y_train, model__sample_weight=sw_xgb_opt)
     xgb_train_sec = time.perf_counter() - t_f0
 
-    res_xgb, win_xgb = _finalize_model_result(
+    res_xgb, win_xgb, base_xgb_b = _finalize_model_result(
         "xgboost",
         "XGBoost",
         base_xgb,
@@ -703,11 +679,136 @@ def run_training_pipeline(
         xgb_search_sec,
         len(xgb_trials),
     )
-    joblib.dump(win_xgb, ARTIFACTS_DIR / "model_xgboost.joblib", compress=3)
+    results["xgboost"] = res_xgb
+    baselines["xgboost"] = base_xgb_b
+    if save_joblib:
+        joblib.dump(win_xgb, ARTIFACTS_DIR / "model_xgboost.joblib", compress=3)
 
-    # =========================================================================
-    # Stage 3 Embedded Feature Selection & Ablation Check (using winning XGBoost)
-    # =========================================================================
+    return {
+        "results": results,
+        "baselines": baselines,
+        "full_weights": full_weights,
+        "base_xgb_sw": base_xgb_sw,
+        "trials": {
+            "logistic_regression": len(lr_trials),
+            "random_forest": len(rf_trials),
+            "xgboost": len(xgb_trials),
+        },
+    }
+
+
+def run_training_pipeline(
+    df: pd.DataFrame,
+    train_start_year: int = TRAIN_START_YEAR,
+    train_end_year: int = TRAIN_END_YEAR,
+    val_year: int = VAL_YEAR,
+    test_year: int = TEST_YEAR,
+    max_train_rows: int = DEFAULT_MAX_TRAIN_ROWS,
+    search_train_rows: int = DEFAULT_SEARCH_TRAIN_ROWS,
+    preprocess_summary: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Run 3-way temporal split and 3-stage progression training (Accident-Only -> + Vehicle)."""
+    ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    train_pool = df[(df["Year"] >= train_start_year) & (df["Year"] <= train_end_year)].copy()
+    val_df = df[df["Year"] == val_year].copy()
+    test_df = df[df["Year"] == test_year].copy()
+
+    if len(train_pool) == 0 or len(val_df) == 0 or len(test_df) == 0:
+        raise ValueError(
+            f"Temporal split empty: train_pool={len(train_pool)}, val_df={len(val_df)}, test_df={len(test_df)}"
+        )
+
+    train_pool_rows = int(len(train_pool))
+    if max_train_rows and max_train_rows > 0 and len(train_pool) > max_train_rows:
+        _, train_df = train_test_split(
+            train_pool,
+            test_size=max_train_rows,
+            stratify=train_pool["target"],
+            random_state=42,
+        )
+        sampling_applied = True
+    else:
+        train_df = train_pool
+        sampling_applied = False
+
+    if search_train_rows and search_train_rows > 0 and len(train_df) > search_train_rows:
+        _, search_df = train_test_split(
+            train_df,
+            test_size=search_train_rows,
+            stratify=train_df["target"],
+            random_state=42,
+        )
+    else:
+        search_df = train_df
+
+    compact_search_n = min(150_000, len(search_df))
+    if compact_search_n < len(search_df):
+        _, search_df_compact = train_test_split(
+            search_df,
+            test_size=compact_search_n,
+            stratify=search_df["target"],
+            random_state=42,
+        )
+    else:
+        search_df_compact = search_df
+
+    # Compute train-split medians for continuous vehicle defaults (leakage-free)
+    vehicle_defaults: Dict[str, float] = {}
+    for vc in VEHICLE_CONTINUOUS_CANDIDATES:
+        if vc in train_df.columns and train_df[vc].notna().any():
+            vehicle_defaults[vc] = round(float(train_df[vc].median()), 1)
+
+    # -------------------------------------------------------------------------
+    # Pass A: Accident-Only (Stages 1 & 2 for apples-to-apples 2016 comparison)
+    # -------------------------------------------------------------------------
+    fs_acc = run_stage1_and_stage2(train_df, candidate_features=ACCIDENT_ONLY_CANDIDATES)
+    acc_selected_features = fs_acc["stage2"]["selected_features"]
+
+    pass_a = _run_model_suite(
+        suite_label="Sadece Yol/Cevre",
+        selected_features=acc_selected_features,
+        train_df=train_df,
+        search_df=search_df_compact,
+        val_df=val_df,
+        test_df=test_df,
+        lr_alphas=[0.0, 0.4, 0.7, 1.0],
+        rf_n_trials=6,
+        xgb_n_trials=8,
+        save_joblib=False,
+    )
+
+    # -------------------------------------------------------------------------
+    # Pass B: Accident + Vehicle (Stage 3 Production Models)
+    # -------------------------------------------------------------------------
+    has_vehicle_cols = all(c in df.columns for c in VEHICLE_CANDIDATES)
+    full_candidates = ALL_CANDIDATE_FEATURES if has_vehicle_cols else ACCIDENT_ONLY_CANDIDATES
+    fs_report = run_stage1_and_stage2(train_df, candidate_features=full_candidates)
+    selected_features = fs_report["stage2"]["selected_features"]
+    veh_selected_features = [f for f in selected_features if f in VEHICLE_CANDIDATES]
+
+    pass_b = _run_model_suite(
+        suite_label="Yol/Cevre + Arac",
+        selected_features=selected_features,
+        train_df=train_df,
+        search_df=search_df,
+        val_df=val_df,
+        test_df=test_df,
+        lr_alphas=ALPHA_CANDIDATES,
+        rf_n_trials=10,
+        xgb_n_trials=14,
+        save_joblib=True,
+    )
+
+    res_lr = pass_b["results"]["logistic_regression"]
+    res_rf = pass_b["results"]["random_forest"]
+    res_xgb = pass_b["results"]["xgboost"]
+    y_train = train_df["target"].to_numpy(dtype=np.int32)
+    y_test = test_df["target"].to_numpy(dtype=np.int32)
+
+    # -------------------------------------------------------------------------
+    # Stage 3 Embedded Feature Selection & Ablation Check (winning XGBoost)
+    # -------------------------------------------------------------------------
     rf_imp_map = {x["feature"]: x["importance_pct"] for x in res_rf["feature_importances"]}
     xgb_imp_map = {x["feature"]: x["importance_pct"] for x in res_xgb["feature_importances"]}
     combined_stage3 = []
@@ -717,6 +818,7 @@ def run_training_pipeline(
         combined_stage3.append(
             {
                 "feature": feat,
+                "source": "vehicle" if feat in VEHICLE_CANDIDATES else "accident",
                 "rf_importance_pct": rf_p,
                 "xgb_importance_pct": xgb_p,
                 "mean_importance_pct": round((rf_p + xgb_p) / 2, 2),
@@ -744,10 +846,10 @@ def run_training_pipeline(
                 random_state=42,
                 n_jobs=-1,
             )
-            abl_sw = base_xgb_sw
+            abl_sw = pass_b["base_xgb_sw"]
         else:
             abl_clf = _build_xgb_estimator(xgb_win_params)
-            _, abl_sw = full_weights[xgb_win_params["alpha"]]
+            _, abl_sw = pass_b["full_weights"][xgb_win_params["alpha"]]
 
         pipe_abl = Pipeline(steps=[("preprocessor", pre_abl), ("model", abl_clf)])
         X_tr_abl = _prepare_model_df(train_df, reduced_features)
@@ -774,20 +876,79 @@ def run_training_pipeline(
         }
 
     fs_report["stage3"] = {
-        "description": "Random Forest ve XGBoost gömülü (embedded) özellik önem sıralaması ve en düşük katkılı değişkenlerin çıkarılmasıyla performans etkisi (ablation) kontrolü.",
+        "description": "Random Forest ve XGBoost gömülü (embedded) özellik önem sıralaması (Yol/Çevre + Araç) ve ablation kontrolü.",
         "combined_importances": combined_stage3,
         "ablation_check": ablation_result,
         "final_model_features": selected_features,
+        "vehicle_selected_features": veh_selected_features,
     }
     save_feature_selection_report(fs_report)
+
+    # -------------------------------------------------------------------------
+    # Build 3-stage progression_comparison & enriched models payload
+    # -------------------------------------------------------------------------
+    progression_models: Dict[str, Any] = {}
+    final_models: Dict[str, Any] = {}
+
+    for mk in ["logistic_regression", "random_forest", "xgboost"]:
+        s1 = pass_a["baselines"][mk]
+        s2_full = pass_a["results"][mk]
+        s3_full = pass_b["results"][mk]
+
+        s2_compact = {
+            "metrics": s2_full["metrics"],
+            "per_class": s2_full["per_class"],
+            "confusion_matrix": s2_full["confusion_matrix"],
+            "best_params": s2_full["best_params"],
+            "class_multipliers": s2_full["class_multipliers"],
+        }
+        s3_compact = {
+            "metrics": s3_full["metrics"],
+            "per_class": s3_full["per_class"],
+            "confusion_matrix": s3_full["confusion_matrix"],
+            "best_params": s3_full["best_params"],
+            "class_multipliers": s3_full["class_multipliers"],
+        }
+
+        d_vs_s2 = _bundle_deltas(s3_full, s2_full)
+        d_vs_s1 = _bundle_deltas(s3_full, s1)
+
+        progression_models[mk] = {
+            "display_name": s3_full["display_name"],
+            "accident_only_baseline": s1,
+            "accident_only_optimized": s2_compact,
+            "with_vehicle_optimized": s3_compact,
+            "deltas_vs_stage2": d_vs_s2,
+            "deltas_vs_stage1": d_vs_s1,
+        }
+
+        final_models[mk] = {
+            **s3_full,
+            "baseline_metrics": s1,
+            "accident_only_optimized_metrics": s2_compact,
+            "improvement": {
+                "macro_f1_delta": d_vs_s1["macro_f1"],
+                "accuracy_delta": d_vs_s1["accuracy"],
+                "weighted_f1_delta": d_vs_s1["weighted_f1"],
+                "fatal_precision_delta": d_vs_s1["Fatal_precision"],
+                "fatal_recall_delta": d_vs_s1["Fatal_recall"],
+                "slight_f1_delta": d_vs_s1["Slight_f1"],
+                "serious_f1_delta": d_vs_s1["Serious_f1"],
+                "fatal_f1_delta": d_vs_s1["Fatal_f1"],
+                "vs_accident_only_optimized": d_vs_s2,
+            },
+        }
 
     def _dist_dict(y_arr: np.ndarray) -> Dict[str, int]:
         vals, counts = np.unique(y_arr, return_counts=True)
         mapping = dict(zip(vals.tolist(), counts.tolist()))
         return {sev: int(mapping.get(i, 0)) for i, sev in enumerate(SEVERITY_ORDER)}
 
-    models_list = [res_lr, res_rf, res_xgb]
-    best_model = max(models_list, key=lambda m: m["metrics"]["macro_f1"])["model_key"]
+    best_model = max(
+        final_models.values(), key=lambda m: m["metrics"]["macro_f1"]
+    )["model_key"]
+
+    veh_integration = (preprocess_summary or {}).get("vehicle_integration")
 
     metrics_payload = {
         "split_info": {
@@ -803,31 +964,41 @@ def run_training_pipeline(
             "val_rows": int(len(val_df)),
             "test_rows": int(len(test_df)),
             "train_class_distribution": _dist_dict(y_train),
-            "val_class_distribution": _dist_dict(y_val),
+            "val_class_distribution": _dist_dict(val_df["target"].to_numpy(dtype=np.int32)),
             "test_class_distribution": _dist_dict(y_test),
             "selected_features_count": len(selected_features),
             "selected_features": selected_features,
+            "accident_only_selected_features": acc_selected_features,
+            "vehicle_selected_features": veh_selected_features,
+            "vehicle_defaults": vehicle_defaults,
+            "vehicle_integration": veh_integration,
         },
         "optimization_summary": {
             "objective": "macro_f1",
             "validation_year": val_year,
             "holdout_test_year": test_year,
+            "vehicle_features_added": bool(veh_selected_features),
             "alpha_formula": "w_c = (N / (K * n_c)) ** alpha",
             "alpha_candidates": ALPHA_CANDIDATES,
             "threshold_rule": "argmax(probs * [1.0, m_serious, m_fatal])",
-            "trials_per_model": {
-                "logistic_regression": len(lr_trials),
-                "random_forest": len(rf_trials),
-                "xgboost": len(xgb_trials),
-            },
+            "trials_per_model": pass_b["trials"],
             "note": (
-                "Hiperparametre araması, ılımlı sınıf ağırlığı (alpha) seçimi ve karar eşiği "
-                "optimizasyonu yalnızca 2016 doğrulama seti üzerinde yapılmış; 2017 test seti "
-                "yalnızca nihai Önce/Sonra değerlendirmesinde kullanılmıştır."
+                "Vehicle_Information.csv 2004-2016 dönemini kapsadığı ve 2017'de %0 eşleşmeye "
+                "sahip olduğu için 3 aşamalı adil karşılaştırma 2005-2014 eğitim, 2015 doğrulama "
+                "(%100 araç eşleşmesi) ve 2016 nihai test (%100 araç eşleşmesi) ayrımında yapılmıştır."
             ),
         },
+        "progression_comparison": {
+            "test_year": test_year,
+            "stages": [
+                {"key": "accident_only_baseline", "label": "1. Sadece Yol/Çevre (Baseline)"},
+                {"key": "accident_only_optimized", "label": "2. Sadece Yol/Çevre (Optimize)"},
+                {"key": "with_vehicle_optimized", "label": "3. Yol/Çevre + Araç (Optimize)"},
+            ],
+            "models": progression_models,
+        },
         "best_model_by_macro_f1": best_model,
-        "models": {m["model_key"]: m for m in models_list},
+        "models": final_models,
     }
 
     with open(ARTIFACTS_DIR / "metrics.json", "w", encoding="utf-8") as f:

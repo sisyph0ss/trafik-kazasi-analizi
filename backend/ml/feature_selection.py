@@ -8,11 +8,14 @@ from sklearn.preprocessing import OrdinalEncoder
 
 from backend.ml.analysis import run_chi_square_test
 from backend.ml.config import (
+    ACCIDENT_NUMERIC_CANDIDATES,
     ALL_CANDIDATE_FEATURES,
     ARTIFACTS_DIR,
     CATEGORICAL_CANDIDATES,
     NUMERIC_CANDIDATES,
     STAGE1_EXCLUSIONS,
+    VEHICLE_BINARY_CANDIDATES,
+    VEHICLE_CONTINUOUS_CANDIDATES,
 )
 
 
@@ -20,20 +23,34 @@ def run_stage1_and_stage2(
     train_df: pd.DataFrame,
     cramers_v_threshold: float = 0.008,
     mi_threshold: float = 0.0003,
+    candidate_features: List[str] = None,
 ) -> Dict[str, Any]:
     """Run Stage 1 (domain/leakage exclusions) and Stage 2 (Chi-Square, Cramér's V, MI) on train_df."""
+    candidates = list(candidate_features) if candidate_features is not None else list(ALL_CANDIDATE_FEATURES)
+
     # Stage 2: Chi-square & Cramér's V on training split
     stat_df = train_df.copy()
-    if "Number_of_Vehicles" in stat_df.columns:
+    if "Number_of_Vehicles" in stat_df.columns and "Number_of_Vehicles" in candidates:
         stat_df["Number_of_Vehicles"] = (
             stat_df["Number_of_Vehicles"].clip(upper=5).astype(int).astype(str)
         )
 
+    # Bin continuous vehicle features for Chi-Square contingency tables (NaN -> "Missing")
+    for cont_col in VEHICLE_CONTINUOUS_CANDIDATES:
+        if cont_col in candidates and cont_col in stat_df.columns:
+            s = stat_df[cont_col]
+            binned = pd.Series("Missing", index=stat_df.index, dtype="object")
+            valid_mask = s.notna()
+            if valid_mask.any():
+                binned.loc[valid_mask] = (
+                    pd.qcut(s.loc[valid_mask], q=6, duplicates="drop").astype(str)
+                )
+            stat_df[cont_col] = binned
+
     chi2_results = []
-    for col in ALL_CANDIDATE_FEATURES:
+    for col in candidates:
         res = run_chi_square_test(stat_df, col)
         chi2_results.append(res)
-
 
     sample_n = min(100_000, len(train_df))
     if sample_n < len(train_df):
@@ -48,8 +65,8 @@ def run_stage1_and_stage2(
 
     X_enc = pd.DataFrame(index=mi_df.index)
     discrete_mask = []
-    cat_cols_present = [c for c in CATEGORICAL_CANDIDATES if c in mi_df.columns]
-    num_cols_present = [c for c in NUMERIC_CANDIDATES if c in mi_df.columns]
+    cat_cols_present = [c for c in CATEGORICAL_CANDIDATES if c in candidates and c in mi_df.columns]
+    num_cols_present = [c for c in NUMERIC_CANDIDATES if c in candidates and c in mi_df.columns]
 
     if cat_cols_present:
         enc = OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1)
@@ -58,13 +75,17 @@ def run_stage1_and_stage2(
             X_enc[c] = X_cat[:, i].astype(int)
             discrete_mask.append(True)
 
+    discrete_num_set = set(ACCIDENT_NUMERIC_CANDIDATES) | set(VEHICLE_BINARY_CANDIDATES)
     for c in num_cols_present:
-        X_enc[c] = mi_df[c].astype(float).values
-        discrete_mask.append(c in {"Speed_limit", "Hour", "Month", "Number_of_Vehicles"})
+        col_vals = mi_df[c].astype(float)
+        if col_vals.isna().any():
+            med = float(train_df[c].median()) if train_df[c].notna().any() else 0.0
+            col_vals = col_vals.fillna(med)
+        X_enc[c] = col_vals.values
+        discrete_mask.append(c in discrete_num_set)
 
     ordered_cols = cat_cols_present + num_cols_present
     mi_scores = mutual_info_classif(
-
         X_enc[ordered_cols].values,
         mi_df["target"].values,
         discrete_features=discrete_mask,
@@ -105,7 +126,7 @@ def run_stage1_and_stage2(
             "description": "Alan bilgisi, kimlik/idari kodlar, aşırı eksik veri (>%40) ve kaza sonrası veri sızıntısı (Data Leakage) elemesi.",
             "excluded_count": len(STAGE1_EXCLUSIONS),
             "excluded_features": STAGE1_EXCLUSIONS,
-            "remaining_candidates": ALL_CANDIDATE_FEATURES,
+            "remaining_candidates": candidates,
         },
         "stage2": {
             "description": "Eğitim seti üzerinde Ki-Kare Bağımsızlık Testi, Cramér's V etki büyüklüğü ve Mutual Information kontrolü.",

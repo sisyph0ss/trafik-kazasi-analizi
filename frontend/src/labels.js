@@ -32,6 +32,15 @@ export const FEATURE_TR = {
   Month: "Ay",
   "Pedestrian_Crossing-Human_Control": "Yaya Geçidi (İnsan Kontrolü)",
   "Pedestrian_Crossing-Physical_Facilities": "Yaya Geçidi (Fiziksel Tesis)",
+  has_motorcycle: "Motosiklet Karıştı",
+  has_bicycle: "Bisiklet Karıştı",
+  has_hgv_or_bus: "Ağır Vasıta / Otobüs",
+  mean_driver_age: "Ort. Sürücü Yaşı",
+  mean_vehicle_age: "Ort. Araç Yaşı",
+  max_engine_cc: "Maks. Motor Hacmi (cc)",
+  any_skidding_or_overturning: "Savrulma / Takla",
+  any_left_carriageway: "Yoldan Çıkma",
+  has_front_impact: "Önden Çarpışma",
 };
 
 export const VALUE_TR = {

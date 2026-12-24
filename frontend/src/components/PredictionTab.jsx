@@ -8,9 +8,14 @@ import {
   translateValue,
 } from "../labels";
 
-export default function PredictionTab({ filterOptions, bestModelKey = "random_forest" }) {
+export default function PredictionTab({
+  filterOptions,
+  bestModelKey = "xgboost",
+  valYear = 2015,
+  vehicleDefaults = null,
+}) {
   const [form, setForm] = useState({
-    model_key: bestModelKey || "random_forest",
+    model_key: bestModelKey || "xgboost",
     "1st_Road_Class": "A",
     Road_Type: "Single carriageway",
     Speed_limit: 30,
@@ -26,6 +31,15 @@ export default function PredictionTab({ filterOptions, bestModelKey = "random_fo
     Month: 6,
     "Pedestrian_Crossing-Human_Control": "0",
     "Pedestrian_Crossing-Physical_Facilities": "0",
+    has_motorcycle: 0,
+    has_bicycle: 0,
+    has_hgv_or_bus: 0,
+    any_skidding_or_overturning: 0,
+    any_left_carriageway: 0,
+    has_front_impact: 1,
+    mean_driver_age: vehicleDefaults?.mean_driver_age ?? 38,
+    mean_vehicle_age: vehicleDefaults?.mean_vehicle_age ?? 7,
+    max_engine_cc: vehicleDefaults?.max_engine_cc ?? 1600,
   });
 
   const [result, setResult] = useState(null);
@@ -49,6 +63,15 @@ export default function PredictionTab({ filterOptions, bestModelKey = "random_fo
         Number_of_Vehicles: Number(form.Number_of_Vehicles),
         Hour: Number(form.Hour),
         Month: Number(form.Month),
+        has_motorcycle: Number(form.has_motorcycle),
+        has_bicycle: Number(form.has_bicycle),
+        has_hgv_or_bus: Number(form.has_hgv_or_bus),
+        any_skidding_or_overturning: Number(form.any_skidding_or_overturning),
+        any_left_carriageway: Number(form.any_left_carriageway),
+        has_front_impact: Number(form.has_front_impact),
+        mean_driver_age: Number(form.mean_driver_age),
+        mean_vehicle_age: Number(form.mean_vehicle_age),
+        max_engine_cc: Number(form.max_engine_cc),
       });
       setResult(res);
     } catch (err) {
@@ -263,6 +286,132 @@ export default function PredictionTab({ filterOptions, bestModelKey = "random_fo
           </div>
         </div>
 
+        {/* Vehicle & Collision Details */}
+        <div className="border-t border-slate-200 pt-4 space-y-3">
+          <div>
+            <h4 className="text-xs font-semibold text-slate-800">
+              Araç ve Çarpışma Bilgileri (Vehicle_Information.csv)
+            </h4>
+            <p className="text-[11px] text-slate-500">
+              İsteğe bağlı araç tipi, çarpışma dinamiği ve sürücü/araç profili seçimleri
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label className="block font-medium text-slate-600 mb-1">Motosiklet Karıştı mı?</label>
+              <select
+                value={form.has_motorcycle}
+                onChange={(e) => updateField("has_motorcycle", Number(e.target.value))}
+                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white"
+              >
+                <option value={0}>Hayır</option>
+                <option value={1}>Evet</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-600 mb-1">Bisiklet Karıştı mı?</label>
+              <select
+                value={form.has_bicycle}
+                onChange={(e) => updateField("has_bicycle", Number(e.target.value))}
+                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white"
+              >
+                <option value={0}>Hayır</option>
+                <option value={1}>Evet</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-600 mb-1">Ağır Vasıta / Otobüs?</label>
+              <select
+                value={form.has_hgv_or_bus}
+                onChange={(e) => updateField("has_hgv_or_bus", Number(e.target.value))}
+                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white"
+              >
+                <option value={0}>Hayır</option>
+                <option value={1}>Evet</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-600 mb-1">Savrulma / Takla?</label>
+              <select
+                value={form.any_skidding_or_overturning}
+                onChange={(e) =>
+                  updateField("any_skidding_or_overturning", Number(e.target.value))
+                }
+                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white"
+              >
+                <option value={0}>Hayır</option>
+                <option value={1}>Evet</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-600 mb-1">Yoldan Çıkma?</label>
+              <select
+                value={form.any_left_carriageway}
+                onChange={(e) => updateField("any_left_carriageway", Number(e.target.value))}
+                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white"
+              >
+                <option value={0}>Hayır</option>
+                <option value={1}>Evet</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-600 mb-1">Ort. Sürücü Yaşı</label>
+              <input
+                type="number"
+                min={10}
+                max={90}
+                step={1}
+                value={form.mean_driver_age}
+                onChange={(e) => updateField("mean_driver_age", e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-600 mb-1">Ort. Araç Yaşı (Yıl)</label>
+              <input
+                type="number"
+                min={1}
+                max={50}
+                step={1}
+                value={form.mean_vehicle_age}
+                onChange={(e) => updateField("mean_vehicle_age", e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-600 mb-1">Önden Çarpışma?</label>
+              <select
+                value={form.has_front_impact}
+                onChange={(e) => updateField("has_front_impact", Number(e.target.value))}
+                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white"
+              >
+                <option value={1}>Evet</option>
+                <option value={0}>Hayır</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-600 mb-1">Maks. Motor Hacmi (cc)</label>
+              <input
+                type="number"
+                min={50}
+                max={16000}
+                step={50}
+                value={form.max_engine_cc}
+                onChange={(e) => updateField("max_engine_cc", e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white"
+              />
+            </div>
+          </div>
+        </div>
+
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 text-xs">
             {error}
@@ -360,7 +509,7 @@ export default function PredictionTab({ filterOptions, bestModelKey = "random_fo
               {result.class_multipliers && (
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-600 space-y-1">
                   <div className="font-semibold text-slate-700">
-                    Uygulanan Karar Eşiği Çarpanları (2016 Doğrulama Ayarlı)
+                    Uygulanan Karar Eşiği Çarpanları ({valYear || 2015} Doğrulama Ayarlı)
                   </div>
                   <div className="font-mono">
                     Slight ×{result.class_multipliers.Slight} • Serious ×
@@ -376,7 +525,7 @@ export default function PredictionTab({ filterOptions, bestModelKey = "random_fo
         <div className="text-[11px] text-slate-400 border-t border-slate-100 pt-3">
           Not: Sınıf dengesizliğini yönetmek amacıyla modeller parametrik{" "}
           <code className="text-slate-600">alpha</code> sınıf ağırlıklarıyla eğitilmiş ve
-          karar eşiği 2016 doğrulama setinde Macro-F1 hedefiyle kalibre edilmiştir.
+          karar eşiği {valYear || 2015} doğrulama setinde Macro-F1 hedefiyle kalibre edilmiştir.
         </div>
       </div>
     </div>

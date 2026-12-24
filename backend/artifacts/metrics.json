@@ -1,32 +1,32 @@
 {
   "split_info": {
     "split_strategy": "Veri Sızıntısız 3'lü Zamansal Ayrım (Train / Validation / Holdout Test)",
-    "train_years": "2005-2015",
-    "val_year": 2016,
-    "test_year": 2017,
+    "train_years": "2005-2014",
+    "val_year": 2015,
+    "test_year": 2016,
     "total_dataset_rows": 2047256,
-    "train_pool_rows": 1780653,
+    "train_pool_rows": 1640597,
     "train_used_rows": 400000,
     "search_train_rows": 180000,
     "sampling_applied": true,
-    "val_rows": 136621,
-    "test_rows": 129982,
+    "val_rows": 140056,
+    "test_rows": 136621,
     "train_class_distribution": {
-      "Slight": 340454,
-      "Serious": 54380,
-      "Fatal": 5166
+      "Slight": 340650,
+      "Serious": 54137,
+      "Fatal": 5213
     },
     "val_class_distribution": {
+      "Slight": 118402,
+      "Serious": 20038,
+      "Fatal": 1616
+    },
+    "test_class_distribution": {
       "Slight": 113201,
       "Serious": 21725,
       "Fatal": 1695
     },
-    "test_class_distribution": {
-      "Slight": 105772,
-      "Serious": 22534,
-      "Fatal": 1676
-    },
-    "selected_features_count": 14,
+    "selected_features_count": 22,
     "selected_features": [
       "1st_Road_Class",
       "Road_Type",
@@ -41,13 +41,130 @@
       "Speed_limit",
       "Number_of_Vehicles",
       "Hour",
+      "Month",
+      "has_motorcycle",
+      "has_hgv_or_bus",
+      "any_skidding_or_overturning",
+      "any_left_carriageway",
+      "has_front_impact",
+      "mean_driver_age",
+      "mean_vehicle_age",
+      "max_engine_cc"
+    ],
+    "accident_only_selected_features": [
+      "1st_Road_Class",
+      "Road_Type",
+      "Junction_Detail",
+      "Junction_Control",
+      "Light_Conditions",
+      "Weather_Conditions",
+      "Road_Surface_Conditions",
+      "Urban_or_Rural_Area",
+      "Day_of_Week",
+      "Pedestrian_Crossing-Physical_Facilities",
+      "Speed_limit",
+      "Number_of_Vehicles",
+      "Hour",
       "Month"
-    ]
+    ],
+    "vehicle_selected_features": [
+      "has_motorcycle",
+      "has_hgv_or_bus",
+      "any_skidding_or_overturning",
+      "any_left_carriageway",
+      "has_front_impact",
+      "mean_driver_age",
+      "mean_vehicle_age",
+      "max_engine_cc"
+    ],
+    "vehicle_defaults": {
+      "mean_driver_age": 40.5,
+      "mean_vehicle_age": 6.0,
+      "max_engine_cc": 1797.0
+    },
+    "vehicle_integration": {
+      "vehicle_file": "Vehicle_Information.csv",
+      "vehicle_raw_rows": 2177205,
+      "vehicle_rows_2005_plus": 2058408,
+      "unique_accidents_in_vehicle": 1389724,
+      "encoding": "latin1 (keep_default_na=False)",
+      "matched_accidents": 1389724,
+      "total_accidents": 2047256,
+      "overall_match_rate_pct": 67.88,
+      "match_rate_by_year": {
+        "2005": {
+          "matched": 93951,
+          "total": 198735,
+          "rate_pct": 47.27
+        },
+        "2006": {
+          "matched": 94817,
+          "total": 189161,
+          "rate_pct": 50.13
+        },
+        "2007": {
+          "matched": 101470,
+          "total": 182115,
+          "rate_pct": 55.72
+        },
+        "2008": {
+          "matched": 97130,
+          "total": 170591,
+          "rate_pct": 56.94
+        },
+        "2009": {
+          "matched": 127059,
+          "total": 163554,
+          "rate_pct": 77.69
+        },
+        "2010": {
+          "matched": 123729,
+          "total": 154414,
+          "rate_pct": 80.13
+        },
+        "2011": {
+          "matched": 122404,
+          "total": 151474,
+          "rate_pct": 80.81
+        },
+        "2012": {
+          "matched": 117703,
+          "total": 145571,
+          "rate_pct": 80.86
+        },
+        "2013": {
+          "matched": 114138,
+          "total": 138660,
+          "rate_pct": 82.32
+        },
+        "2014": {
+          "matched": 120646,
+          "total": 146322,
+          "rate_pct": 82.45
+        },
+        "2015": {
+          "matched": 140056,
+          "total": 140056,
+          "rate_pct": 100.0
+        },
+        "2016": {
+          "matched": 136621,
+          "total": 136621,
+          "rate_pct": 100.0
+        },
+        "2017": {
+          "matched": 0,
+          "total": 129982,
+          "rate_pct": 0.0
+        }
+      }
+    }
   },
   "optimization_summary": {
     "objective": "macro_f1",
-    "validation_year": 2016,
-    "holdout_test_year": 2017,
+    "validation_year": 2015,
+    "holdout_test_year": 2016,
+    "vehicle_features_added": true,
     "alpha_formula": "w_c = (N / (K * n_c)) ** alpha",
     "alpha_candidates": [
       0.0,
@@ -63,43 +180,851 @@
       "random_forest": 10,
       "xgboost": 14
     },
-    "note": "Hiperparametre araması, ılımlı sınıf ağırlığı (alpha) seçimi ve karar eşiği optimizasyonu yalnızca 2016 doğrulama seti üzerinde yapılmış; 2017 test seti yalnızca nihai Önce/Sonra değerlendirmesinde kullanılmıştır."
+    "note": "Vehicle_Information.csv 2004-2016 dönemini kapsadığı ve 2017'de %0 eşleşmeye sahip olduğu için 3 aşamalı adil karşılaştırma 2005-2014 eğitim, 2015 doğrulama (%100 araç eşleşmesi) ve 2016 nihai test (%100 araç eşleşmesi) ayrımında yapılmıştır."
   },
-  "best_model_by_macro_f1": "xgboost",
+  "progression_comparison": {
+    "test_year": 2016,
+    "stages": [
+      {
+        "key": "accident_only_baseline",
+        "label": "1. Sadece Yol/Çevre (Baseline)"
+      },
+      {
+        "key": "accident_only_optimized",
+        "label": "2. Sadece Yol/Çevre (Optimize)"
+      },
+      {
+        "key": "with_vehicle_optimized",
+        "label": "3. Yol/Çevre + Araç (Optimize)"
+      }
+    ],
+    "models": {
+      "logistic_regression": {
+        "display_name": "Lojistik Regresyon (Baseline)",
+        "accident_only_baseline": {
+          "metrics": {
+            "accuracy": 0.5071,
+            "macro_f1": 0.3221,
+            "macro_precision": 0.3678,
+            "macro_recall": 0.4834,
+            "weighted_f1": 0.5963,
+            "weighted_precision": 0.7584,
+            "weighted_recall": 0.5071
+          },
+          "per_class": {
+            "Slight": {
+              "precision": 0.8773,
+              "recall": 0.5471,
+              "f1": 0.6739,
+              "support": 113201
+            },
+            "Serious": {
+              "precision": 0.1953,
+              "recall": 0.2906,
+              "f1": 0.2336,
+              "support": 21725
+            },
+            "Fatal": {
+              "precision": 0.0308,
+              "recall": 0.6124,
+              "f1": 0.0586,
+              "support": 1695
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Slight",
+              "Serious",
+              "Fatal"
+            ],
+            "counts": [
+              [
+                61931,
+                25665,
+                25605
+              ],
+              [
+                8349,
+                6313,
+                7063
+              ],
+              [
+                311,
+                346,
+                1038
+              ]
+            ],
+            "normalized_pct": [
+              [
+                54.71,
+                22.67,
+                22.62
+              ],
+              [
+                38.43,
+                29.06,
+                32.51
+              ],
+              [
+                18.35,
+                20.41,
+                61.24
+              ]
+            ]
+          }
+        },
+        "accident_only_optimized": {
+          "metrics": {
+            "accuracy": 0.7306,
+            "macro_f1": 0.3922,
+            "macro_precision": 0.3879,
+            "macro_recall": 0.3986,
+            "weighted_f1": 0.738,
+            "weighted_precision": 0.7459,
+            "weighted_recall": 0.7306
+          },
+          "per_class": {
+            "Slight": {
+              "precision": 0.8528,
+              "recall": 0.8285,
+              "f1": 0.8405,
+              "support": 113201
+            },
+            "Serious": {
+              "precision": 0.2418,
+              "recall": 0.27,
+              "f1": 0.2551,
+              "support": 21725
+            },
+            "Fatal": {
+              "precision": 0.0691,
+              "recall": 0.0973,
+              "f1": 0.0808,
+              "support": 1695
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Slight",
+              "Serious",
+              "Fatal"
+            ],
+            "counts": [
+              [
+                93789,
+                17755,
+                1657
+              ],
+              [
+                15294,
+                5866,
+                565
+              ],
+              [
+                890,
+                640,
+                165
+              ]
+            ],
+            "normalized_pct": [
+              [
+                82.85,
+                15.68,
+                1.46
+              ],
+              [
+                70.4,
+                27.0,
+                2.6
+              ],
+              [
+                52.51,
+                37.76,
+                9.73
+              ]
+            ]
+          },
+          "best_params": {
+            "C": 0.2,
+            "alpha": 0.7
+          },
+          "class_multipliers": {
+            "Slight": 1.0,
+            "Serious": 1.2811,
+            "Fatal": 0.93
+          }
+        },
+        "with_vehicle_optimized": {
+          "metrics": {
+            "accuracy": 0.7534,
+            "macro_f1": 0.4152,
+            "macro_precision": 0.4125,
+            "macro_recall": 0.4185,
+            "weighted_f1": 0.7554,
+            "weighted_precision": 0.7574,
+            "weighted_recall": 0.7534
+          },
+          "per_class": {
+            "Slight": {
+              "precision": 0.8585,
+              "recall": 0.8522,
+              "f1": 0.8553,
+              "support": 113201
+            },
+            "Serious": {
+              "precision": 0.2819,
+              "recall": 0.2888,
+              "f1": 0.2853,
+              "support": 21725
+            },
+            "Fatal": {
+              "precision": 0.097,
+              "recall": 0.1145,
+              "f1": 0.105,
+              "support": 1695
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Slight",
+              "Serious",
+              "Fatal"
+            ],
+            "counts": [
+              [
+                96467,
+                15454,
+                1280
+              ],
+              [
+                14926,
+                6274,
+                525
+              ],
+              [
+                971,
+                530,
+                194
+              ]
+            ],
+            "normalized_pct": [
+              [
+                85.22,
+                13.65,
+                1.13
+              ],
+              [
+                68.7,
+                28.88,
+                2.42
+              ],
+              [
+                57.29,
+                31.27,
+                11.45
+              ]
+            ]
+          },
+          "best_params": {
+            "C": 0.05,
+            "alpha": 0.0
+          },
+          "class_multipliers": {
+            "Slight": 1.0,
+            "Serious": 3.6169,
+            "Fatal": 10.7873
+          }
+        },
+        "deltas_vs_stage2": {
+          "macro_f1": 0.023,
+          "accuracy": 0.0228,
+          "weighted_f1": 0.0174,
+          "Slight_f1": 0.0148,
+          "Serious_f1": 0.0302,
+          "Fatal_f1": 0.0242,
+          "Fatal_precision": 0.0279,
+          "Fatal_recall": 0.0172
+        },
+        "deltas_vs_stage1": {
+          "macro_f1": 0.0931,
+          "accuracy": 0.2463,
+          "weighted_f1": 0.1591,
+          "Slight_f1": 0.1814,
+          "Serious_f1": 0.0517,
+          "Fatal_f1": 0.0464,
+          "Fatal_precision": 0.0662,
+          "Fatal_recall": -0.4979
+        }
+      },
+      "random_forest": {
+        "display_name": "Random Forest",
+        "accident_only_baseline": {
+          "metrics": {
+            "accuracy": 0.5699,
+            "macro_f1": 0.3505,
+            "macro_precision": 0.3757,
+            "macro_recall": 0.4884,
+            "weighted_f1": 0.6426,
+            "weighted_precision": 0.7625,
+            "weighted_recall": 0.5699
+          },
+          "per_class": {
+            "Slight": {
+              "precision": 0.8793,
+              "recall": 0.6174,
+              "f1": 0.7254,
+              "support": 113201
+            },
+            "Serious": {
+              "precision": 0.21,
+              "recall": 0.3264,
+              "f1": 0.2556,
+              "support": 21725
+            },
+            "Fatal": {
+              "precision": 0.0378,
+              "recall": 0.5215,
+              "f1": 0.0705,
+              "support": 1695
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Slight",
+              "Serious",
+              "Fatal"
+            ],
+            "counts": [
+              [
+                69886,
+                26218,
+                17097
+              ],
+              [
+                9234,
+                7091,
+                5400
+              ],
+              [
+                357,
+                454,
+                884
+              ]
+            ],
+            "normalized_pct": [
+              [
+                61.74,
+                23.16,
+                15.1
+              ],
+              [
+                42.5,
+                32.64,
+                24.86
+              ],
+              [
+                21.06,
+                26.78,
+                52.15
+              ]
+            ]
+          }
+        },
+        "accident_only_optimized": {
+          "metrics": {
+            "accuracy": 0.7182,
+            "macro_f1": 0.4029,
+            "macro_precision": 0.3941,
+            "macro_recall": 0.4344,
+            "weighted_f1": 0.7348,
+            "weighted_precision": 0.7542,
+            "weighted_recall": 0.7182
+          },
+          "per_class": {
+            "Slight": {
+              "precision": 0.8607,
+              "recall": 0.8065,
+              "f1": 0.8327,
+              "support": 113201
+            },
+            "Serious": {
+              "precision": 0.2525,
+              "recall": 0.2984,
+              "f1": 0.2735,
+              "support": 21725
+            },
+            "Fatal": {
+              "precision": 0.069,
+              "recall": 0.1982,
+              "f1": 0.1023,
+              "support": 1695
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Slight",
+              "Serious",
+              "Fatal"
+            ],
+            "counts": [
+              [
+                91301,
+                18556,
+                3344
+              ],
+              [
+                14052,
+                6482,
+                1191
+              ],
+              [
+                722,
+                637,
+                336
+              ]
+            ],
+            "normalized_pct": [
+              [
+                80.65,
+                16.39,
+                2.95
+              ],
+              [
+                64.68,
+                29.84,
+                5.48
+              ],
+              [
+                42.6,
+                37.58,
+                19.82
+              ]
+            ]
+          },
+          "best_params": {
+            "alpha": 0.25,
+            "max_depth": 16,
+            "min_samples_leaf": 5,
+            "max_features": "sqrt",
+            "n_estimators": 150
+          },
+          "class_multipliers": {
+            "Slight": 1.0,
+            "Serious": 2.8876,
+            "Fatal": 7.5416
+          }
+        },
+        "with_vehicle_optimized": {
+          "metrics": {
+            "accuracy": 0.7604,
+            "macro_f1": 0.4375,
+            "macro_precision": 0.431,
+            "macro_recall": 0.4466,
+            "weighted_f1": 0.7644,
+            "weighted_precision": 0.7686,
+            "weighted_recall": 0.7604
+          },
+          "per_class": {
+            "Slight": {
+              "precision": 0.8668,
+              "recall": 0.8532,
+              "f1": 0.8599,
+              "support": 113201
+            },
+            "Serious": {
+              "precision": 0.3075,
+              "recall": 0.3236,
+              "f1": 0.3153,
+              "support": 21725
+            },
+            "Fatal": {
+              "precision": 0.1188,
+              "recall": 0.1628,
+              "f1": 0.1373,
+              "support": 1695
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Slight",
+              "Serious",
+              "Fatal"
+            ],
+            "counts": [
+              [
+                96584,
+                15200,
+                1417
+              ],
+              [
+                14063,
+                7031,
+                631
+              ],
+              [
+                782,
+                637,
+                276
+              ]
+            ],
+            "normalized_pct": [
+              [
+                85.32,
+                13.43,
+                1.25
+              ],
+              [
+                64.73,
+                32.36,
+                2.9
+              ],
+              [
+                46.14,
+                37.58,
+                16.28
+              ]
+            ]
+          },
+          "best_params": {
+            "alpha": 0.25,
+            "max_depth": 16,
+            "min_samples_leaf": 5,
+            "max_features": "sqrt",
+            "n_estimators": 150
+          },
+          "class_multipliers": {
+            "Slight": 1.0,
+            "Serious": 2.652,
+            "Fatal": 5.5695
+          }
+        },
+        "deltas_vs_stage2": {
+          "macro_f1": 0.0346,
+          "accuracy": 0.0422,
+          "weighted_f1": 0.0296,
+          "Slight_f1": 0.0272,
+          "Serious_f1": 0.0418,
+          "Fatal_f1": 0.035,
+          "Fatal_precision": 0.0498,
+          "Fatal_recall": -0.0354
+        },
+        "deltas_vs_stage1": {
+          "macro_f1": 0.087,
+          "accuracy": 0.1905,
+          "weighted_f1": 0.1218,
+          "Slight_f1": 0.1345,
+          "Serious_f1": 0.0597,
+          "Fatal_f1": 0.0668,
+          "Fatal_precision": 0.081,
+          "Fatal_recall": -0.3587
+        }
+      },
+      "xgboost": {
+        "display_name": "XGBoost",
+        "accident_only_baseline": {
+          "metrics": {
+            "accuracy": 0.5631,
+            "macro_f1": 0.3474,
+            "macro_precision": 0.375,
+            "macro_recall": 0.4904,
+            "weighted_f1": 0.638,
+            "weighted_precision": 0.763,
+            "weighted_recall": 0.5631
+          },
+          "per_class": {
+            "Slight": {
+              "precision": 0.8805,
+              "recall": 0.6099,
+              "f1": 0.7206,
+              "support": 113201
+            },
+            "Serious": {
+              "precision": 0.2073,
+              "recall": 0.3208,
+              "f1": 0.2519,
+              "support": 21725
+            },
+            "Fatal": {
+              "precision": 0.0373,
+              "recall": 0.5404,
+              "f1": 0.0697,
+              "support": 1695
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Slight",
+              "Serious",
+              "Fatal"
+            ],
+            "counts": [
+              [
+                69045,
+                26212,
+                17944
+              ],
+              [
+                9030,
+                6970,
+                5725
+              ],
+              [
+                345,
+                434,
+                916
+              ]
+            ],
+            "normalized_pct": [
+              [
+                60.99,
+                23.16,
+                15.85
+              ],
+              [
+                41.57,
+                32.08,
+                26.35
+              ],
+              [
+                20.35,
+                25.6,
+                54.04
+              ]
+            ]
+          }
+        },
+        "accident_only_optimized": {
+          "metrics": {
+            "accuracy": 0.7415,
+            "macro_f1": 0.4041,
+            "macro_precision": 0.3977,
+            "macro_recall": 0.4187,
+            "weighted_f1": 0.7465,
+            "weighted_precision": 0.752,
+            "weighted_recall": 0.7415
+          },
+          "per_class": {
+            "Slight": {
+              "precision": 0.8564,
+              "recall": 0.842,
+              "f1": 0.8491,
+              "support": 113201
+            },
+            "Serious": {
+              "precision": 0.261,
+              "recall": 0.2638,
+              "f1": 0.2624,
+              "support": 21725
+            },
+            "Fatal": {
+              "precision": 0.0757,
+              "recall": 0.1504,
+              "f1": 0.1007,
+              "support": 1695
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Slight",
+              "Serious",
+              "Fatal"
+            ],
+            "counts": [
+              [
+                95314,
+                15634,
+                2253
+              ],
+              [
+                15133,
+                5730,
+                862
+              ],
+              [
+                851,
+                589,
+                255
+              ]
+            ],
+            "normalized_pct": [
+              [
+                84.2,
+                13.81,
+                1.99
+              ],
+              [
+                69.66,
+                26.38,
+                3.97
+              ],
+              [
+                50.21,
+                34.75,
+                15.04
+              ]
+            ]
+          },
+          "best_params": {
+            "alpha": 0.0,
+            "max_depth": 7,
+            "learning_rate": 0.03,
+            "min_child_weight": 30,
+            "subsample": 0.85,
+            "colsample_bytree": 0.85,
+            "reg_lambda": 1.0,
+            "n_estimators": 200
+          },
+          "class_multipliers": {
+            "Slight": 1.0,
+            "Serious": 4.0811,
+            "Fatal": 17.0876
+          }
+        },
+        "with_vehicle_optimized": {
+          "metrics": {
+            "accuracy": 0.7522,
+            "macro_f1": 0.4373,
+            "macro_precision": 0.4294,
+            "macro_recall": 0.4485,
+            "weighted_f1": 0.7605,
+            "weighted_precision": 0.7698,
+            "weighted_recall": 0.7522
+          },
+          "per_class": {
+            "Slight": {
+              "precision": 0.8696,
+              "recall": 0.8385,
+              "f1": 0.8538,
+              "support": 113201
+            },
+            "Serious": {
+              "precision": 0.3008,
+              "recall": 0.3487,
+              "f1": 0.323,
+              "support": 21725
+            },
+            "Fatal": {
+              "precision": 0.1179,
+              "recall": 0.1581,
+              "f1": 0.1351,
+              "support": 1695
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Slight",
+              "Serious",
+              "Fatal"
+            ],
+            "counts": [
+              [
+                94924,
+                16899,
+                1378
+              ],
+              [
+                13522,
+                7576,
+                627
+              ],
+              [
+                713,
+                714,
+                268
+              ]
+            ],
+            "normalized_pct": [
+              [
+                83.85,
+                14.93,
+                1.22
+              ],
+              [
+                62.24,
+                34.87,
+                2.89
+              ],
+              [
+                42.06,
+                42.12,
+                15.81
+              ]
+            ]
+          },
+          "best_params": {
+            "alpha": 0.0,
+            "max_depth": 7,
+            "learning_rate": 0.03,
+            "min_child_weight": 30,
+            "subsample": 0.85,
+            "colsample_bytree": 0.85,
+            "reg_lambda": 1.0,
+            "n_estimators": 200
+          },
+          "class_multipliers": {
+            "Slight": 1.0,
+            "Serious": 3.8615,
+            "Fatal": 12.6658
+          }
+        },
+        "deltas_vs_stage2": {
+          "macro_f1": 0.0332,
+          "accuracy": 0.0107,
+          "weighted_f1": 0.014,
+          "Slight_f1": 0.0047,
+          "Serious_f1": 0.0606,
+          "Fatal_f1": 0.0344,
+          "Fatal_precision": 0.0422,
+          "Fatal_recall": 0.0077
+        },
+        "deltas_vs_stage1": {
+          "macro_f1": 0.0899,
+          "accuracy": 0.1891,
+          "weighted_f1": 0.1225,
+          "Slight_f1": 0.1332,
+          "Serious_f1": 0.0711,
+          "Fatal_f1": 0.0654,
+          "Fatal_precision": 0.0806,
+          "Fatal_recall": -0.3823
+        }
+      }
+    }
+  },
+  "best_model_by_macro_f1": "random_forest",
   "models": {
     "logistic_regression": {
       "model_key": "logistic_regression",
       "display_name": "Lojistik Regresyon (Baseline)",
-      "imbalance_method": "alpha=0.7 + validation-tuned multipliers",
-      "training_time_sec": 8.52,
-      "search_time_sec": 93.7,
+      "imbalance_method": "alpha=0.0 + validation-tuned multipliers",
+      "training_time_sec": 6.44,
+      "search_time_sec": 118.7,
       "metrics": {
-        "accuracy": 0.7155,
-        "macro_f1": 0.393,
-        "macro_precision": 0.3884,
-        "macro_recall": 0.4008,
-        "weighted_f1": 0.7221,
-        "weighted_precision": 0.7291,
-        "weighted_recall": 0.7155
+        "accuracy": 0.7534,
+        "macro_f1": 0.4152,
+        "macro_precision": 0.4125,
+        "macro_recall": 0.4185,
+        "weighted_f1": 0.7554,
+        "weighted_precision": 0.7574,
+        "weighted_recall": 0.7534
       },
       "per_class": {
         "Slight": {
-          "precision": 0.8404,
-          "recall": 0.8186,
-          "f1": 0.8294,
-          "support": 105772
+          "precision": 0.8585,
+          "recall": 0.8522,
+          "f1": 0.8553,
+          "support": 113201
         },
         "Serious": {
-          "precision": 0.256,
-          "recall": 0.2764,
-          "f1": 0.2658,
-          "support": 22534
+          "precision": 0.2819,
+          "recall": 0.2888,
+          "f1": 0.2853,
+          "support": 21725
         },
         "Fatal": {
-          "precision": 0.0688,
-          "recall": 0.1074,
-          "f1": 0.0839,
-          "support": 1676
+          "precision": 0.097,
+          "recall": 0.1145,
+          "f1": 0.105,
+          "support": 1695
         }
       },
       "confusion_matrix": {
@@ -110,67 +1035,67 @@
         ],
         "counts": [
           [
-            86590,
-            17390,
-            1792
+            96467,
+            15454,
+            1280
           ],
           [
-            15663,
-            6228,
-            643
+            14926,
+            6274,
+            525
           ],
           [
-            785,
-            711,
-            180
+            971,
+            530,
+            194
           ]
         ],
         "normalized_pct": [
           [
-            81.86,
-            16.44,
-            1.69
+            85.22,
+            13.65,
+            1.13
           ],
           [
-            69.51,
-            27.64,
-            2.85
+            68.7,
+            28.88,
+            2.42
           ],
           [
-            46.84,
-            42.42,
-            10.74
+            57.29,
+            31.27,
+            11.45
           ]
         ]
       },
       "baseline_metrics": {
         "metrics": {
-          "accuracy": 0.5168,
-          "macro_f1": 0.33,
-          "macro_precision": 0.3697,
-          "macro_recall": 0.4821,
-          "weighted_f1": 0.5984,
-          "weighted_precision": 0.7386,
-          "weighted_recall": 0.5168
+          "accuracy": 0.5071,
+          "macro_f1": 0.3221,
+          "macro_precision": 0.3678,
+          "macro_recall": 0.4834,
+          "weighted_f1": 0.5963,
+          "weighted_precision": 0.7584,
+          "weighted_recall": 0.5071
         },
         "per_class": {
           "Slight": {
-            "precision": 0.8614,
-            "recall": 0.5644,
-            "f1": 0.682,
-            "support": 105772
+            "precision": 0.8773,
+            "recall": 0.5471,
+            "f1": 0.6739,
+            "support": 113201
           },
           "Serious": {
-            "precision": 0.215,
-            "recall": 0.2877,
-            "f1": 0.2461,
-            "support": 22534
+            "precision": 0.1953,
+            "recall": 0.2906,
+            "f1": 0.2336,
+            "support": 21725
           },
           "Fatal": {
-            "precision": 0.0326,
-            "recall": 0.5943,
-            "f1": 0.0619,
-            "support": 1676
+            "precision": 0.0308,
+            "recall": 0.6124,
+            "f1": 0.0586,
+            "support": 1695
           }
         },
         "confusion_matrix": {
@@ -181,168 +1106,302 @@
           ],
           "counts": [
             [
-              59701,
-              23296,
-              22775
+              61931,
+              25665,
+              25605
             ],
             [
-              9297,
-              6483,
-              6754
+              8349,
+              6313,
+              7063
             ],
             [
               311,
-              369,
-              996
+              346,
+              1038
             ]
           ],
           "normalized_pct": [
             [
-              56.44,
-              22.02,
-              21.53
+              54.71,
+              22.67,
+              22.62
             ],
             [
-              41.26,
-              28.77,
-              29.97
+              38.43,
+              29.06,
+              32.51
             ],
             [
-              18.56,
-              22.02,
-              59.43
+              18.35,
+              20.41,
+              61.24
             ]
           ]
         }
       },
       "best_params": {
-        "C": 0.2,
-        "alpha": 0.7
+        "C": 0.05,
+        "alpha": 0.0
       },
       "class_multipliers": {
         "Slight": 1.0,
-        "Serious": 1.3294,
-        "Fatal": 1.0247
+        "Serious": 3.6169,
+        "Fatal": 10.7873
       },
       "validation_metrics": {
-        "baseline_val_macro_f1": 0.3222,
-        "optimized_val_macro_f1": 0.3908,
+        "baseline_val_macro_f1": 0.3298,
+        "optimized_val_macro_f1": 0.4148,
         "trials_evaluated": 24,
         "used_baseline_fallback": false
-      },
-      "improvement": {
-        "macro_f1_delta": 0.063,
-        "accuracy_delta": 0.1987,
-        "weighted_f1_delta": 0.1237,
-        "fatal_precision_delta": 0.0362,
-        "fatal_recall_delta": -0.4869
       },
       "feature_importances": [
         {
           "feature": "Weather_Conditions",
-          "importance": 0.979271,
-          "importance_pct": 15.15
-        },
-        {
-          "feature": "Junction_Detail",
-          "importance": 0.846409,
-          "importance_pct": 13.1
-        },
-        {
-          "feature": "Road_Surface_Conditions",
-          "importance": 0.779036,
-          "importance_pct": 12.06
-        },
-        {
-          "feature": "Pedestrian_Crossing-Physical_Facilities",
-          "importance": 0.745011,
-          "importance_pct": 11.53
+          "importance": 0.809767,
+          "importance_pct": 10.88
         },
         {
           "feature": "1st_Road_Class",
-          "importance": 0.642263,
-          "importance_pct": 9.94
+          "importance": 0.726421,
+          "importance_pct": 9.76
         },
         {
-          "feature": "Junction_Control",
-          "importance": 0.599543,
-          "importance_pct": 9.28
+          "feature": "Junction_Detail",
+          "importance": 0.722419,
+          "importance_pct": 9.7
         },
         {
           "feature": "Road_Type",
-          "importance": 0.459277,
-          "importance_pct": 7.11
+          "importance": 0.699383,
+          "importance_pct": 9.39
+        },
+        {
+          "feature": "Junction_Control",
+          "importance": 0.696417,
+          "importance_pct": 9.36
+        },
+        {
+          "feature": "Pedestrian_Crossing-Physical_Facilities",
+          "importance": 0.680809,
+          "importance_pct": 9.15
+        },
+        {
+          "feature": "Road_Surface_Conditions",
+          "importance": 0.662169,
+          "importance_pct": 8.9
         },
         {
           "feature": "Light_Conditions",
-          "importance": 0.436346,
-          "importance_pct": 6.75
+          "importance": 0.606024,
+          "importance_pct": 8.14
         },
         {
           "feature": "Day_of_Week",
-          "importance": 0.41438,
-          "importance_pct": 6.41
+          "importance": 0.605343,
+          "importance_pct": 8.13
         },
         {
           "feature": "Urban_or_Rural_Area",
-          "importance": 0.260016,
-          "importance_pct": 4.02
+          "importance": 0.550792,
+          "importance_pct": 7.4
         },
         {
           "feature": "Speed_limit",
-          "importance": 0.17781,
-          "importance_pct": 2.75
+          "importance": 0.13543,
+          "importance_pct": 1.82
+        },
+        {
+          "feature": "has_motorcycle",
+          "importance": 0.126622,
+          "importance_pct": 1.7
         },
         {
           "feature": "Number_of_Vehicles",
-          "importance": 0.077458,
-          "importance_pct": 1.2
+          "importance": 0.093906,
+          "importance_pct": 1.26
         },
         {
-          "feature": "Hour",
-          "importance": 0.040026,
+          "feature": "mean_driver_age",
+          "importance": 0.064255,
+          "importance_pct": 0.86
+        },
+        {
+          "feature": "has_hgv_or_bus",
+          "importance": 0.05793,
+          "importance_pct": 0.78
+        },
+        {
+          "feature": "any_left_carriageway",
+          "importance": 0.053842,
+          "importance_pct": 0.72
+        },
+        {
+          "feature": "has_front_impact",
+          "importance": 0.04627,
           "importance_pct": 0.62
         },
         {
+          "feature": "max_engine_cc",
+          "importance": 0.042865,
+          "importance_pct": 0.58
+        },
+        {
+          "feature": "Hour",
+          "importance": 0.039794,
+          "importance_pct": 0.53
+        },
+        {
+          "feature": "any_skidding_or_overturning",
+          "importance": 0.011043,
+          "importance_pct": 0.15
+        },
+        {
+          "feature": "mean_vehicle_age",
+          "importance": 0.007491,
+          "importance_pct": 0.1
+        },
+        {
           "feature": "Month",
-          "importance": 0.004971,
-          "importance_pct": 0.08
+          "importance": 0.005283,
+          "importance_pct": 0.07
         }
-      ]
+      ],
+      "accident_only_optimized_metrics": {
+        "metrics": {
+          "accuracy": 0.7306,
+          "macro_f1": 0.3922,
+          "macro_precision": 0.3879,
+          "macro_recall": 0.3986,
+          "weighted_f1": 0.738,
+          "weighted_precision": 0.7459,
+          "weighted_recall": 0.7306
+        },
+        "per_class": {
+          "Slight": {
+            "precision": 0.8528,
+            "recall": 0.8285,
+            "f1": 0.8405,
+            "support": 113201
+          },
+          "Serious": {
+            "precision": 0.2418,
+            "recall": 0.27,
+            "f1": 0.2551,
+            "support": 21725
+          },
+          "Fatal": {
+            "precision": 0.0691,
+            "recall": 0.0973,
+            "f1": 0.0808,
+            "support": 1695
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Slight",
+            "Serious",
+            "Fatal"
+          ],
+          "counts": [
+            [
+              93789,
+              17755,
+              1657
+            ],
+            [
+              15294,
+              5866,
+              565
+            ],
+            [
+              890,
+              640,
+              165
+            ]
+          ],
+          "normalized_pct": [
+            [
+              82.85,
+              15.68,
+              1.46
+            ],
+            [
+              70.4,
+              27.0,
+              2.6
+            ],
+            [
+              52.51,
+              37.76,
+              9.73
+            ]
+          ]
+        },
+        "best_params": {
+          "C": 0.2,
+          "alpha": 0.7
+        },
+        "class_multipliers": {
+          "Slight": 1.0,
+          "Serious": 1.2811,
+          "Fatal": 0.93
+        }
+      },
+      "improvement": {
+        "macro_f1_delta": 0.0931,
+        "accuracy_delta": 0.2463,
+        "weighted_f1_delta": 0.1591,
+        "fatal_precision_delta": 0.0662,
+        "fatal_recall_delta": -0.4979,
+        "slight_f1_delta": 0.1814,
+        "serious_f1_delta": 0.0517,
+        "fatal_f1_delta": 0.0464,
+        "vs_accident_only_optimized": {
+          "macro_f1": 0.023,
+          "accuracy": 0.0228,
+          "weighted_f1": 0.0174,
+          "Slight_f1": 0.0148,
+          "Serious_f1": 0.0302,
+          "Fatal_f1": 0.0242,
+          "Fatal_precision": 0.0279,
+          "Fatal_recall": 0.0172
+        }
+      }
     },
     "random_forest": {
       "model_key": "random_forest",
       "display_name": "Random Forest",
-      "imbalance_method": "alpha=0.0 + validation-tuned multipliers",
-      "training_time_sec": 32.72,
-      "search_time_sec": 114.54,
+      "imbalance_method": "alpha=0.25 + validation-tuned multipliers",
+      "training_time_sec": 13.8,
+      "search_time_sec": 123.17,
       "metrics": {
-        "accuracy": 0.7028,
-        "macro_f1": 0.4022,
-        "macro_precision": 0.3944,
-        "macro_recall": 0.4191,
-        "weighted_f1": 0.7171,
-        "weighted_precision": 0.7341,
-        "weighted_recall": 0.7028
+        "accuracy": 0.7604,
+        "macro_f1": 0.4375,
+        "macro_precision": 0.431,
+        "macro_recall": 0.4466,
+        "weighted_f1": 0.7644,
+        "weighted_precision": 0.7686,
+        "weighted_recall": 0.7604
       },
       "per_class": {
         "Slight": {
-          "precision": 0.8461,
-          "recall": 0.7943,
-          "f1": 0.8194,
-          "support": 105772
+          "precision": 0.8668,
+          "recall": 0.8532,
+          "f1": 0.8599,
+          "support": 113201
         },
         "Serious": {
-          "precision": 0.2569,
-          "recall": 0.3145,
-          "f1": 0.2828,
-          "support": 22534
+          "precision": 0.3075,
+          "recall": 0.3236,
+          "f1": 0.3153,
+          "support": 21725
         },
         "Fatal": {
-          "precision": 0.0803,
-          "recall": 0.1486,
-          "f1": 0.1043,
-          "support": 1676
+          "precision": 0.1188,
+          "recall": 0.1628,
+          "f1": 0.1373,
+          "support": 1695
         }
       },
       "confusion_matrix": {
@@ -353,67 +1412,67 @@
         ],
         "counts": [
           [
-            84011,
-            19745,
-            2016
+            96584,
+            15200,
+            1417
           ],
           [
-            14612,
-            7088,
-            834
+            14063,
+            7031,
+            631
           ],
           [
-            667,
-            760,
-            249
+            782,
+            637,
+            276
           ]
         ],
         "normalized_pct": [
           [
-            79.43,
-            18.67,
-            1.91
+            85.32,
+            13.43,
+            1.25
           ],
           [
-            64.84,
-            31.45,
-            3.7
+            64.73,
+            32.36,
+            2.9
           ],
           [
-            39.8,
-            45.35,
-            14.86
+            46.14,
+            37.58,
+            16.28
           ]
         ]
       },
       "baseline_metrics": {
         "metrics": {
-          "accuracy": 0.564,
-          "macro_f1": 0.3538,
-          "macro_precision": 0.3762,
-          "macro_recall": 0.4866,
-          "weighted_f1": 0.6314,
-          "weighted_precision": 0.7429,
-          "weighted_recall": 0.564
+          "accuracy": 0.5699,
+          "macro_f1": 0.3505,
+          "macro_precision": 0.3757,
+          "macro_recall": 0.4884,
+          "weighted_f1": 0.6426,
+          "weighted_precision": 0.7625,
+          "weighted_recall": 0.5699
         },
         "per_class": {
           "Slight": {
-            "precision": 0.8648,
-            "recall": 0.6132,
-            "f1": 0.7176,
-            "support": 105772
+            "precision": 0.8793,
+            "recall": 0.6174,
+            "f1": 0.7254,
+            "support": 113201
           },
           "Serious": {
-            "precision": 0.2229,
-            "recall": 0.337,
-            "f1": 0.2683,
-            "support": 22534
+            "precision": 0.21,
+            "recall": 0.3264,
+            "f1": 0.2556,
+            "support": 21725
           },
           "Fatal": {
-            "precision": 0.0408,
-            "recall": 0.5095,
-            "f1": 0.0756,
-            "support": 1676
+            "precision": 0.0378,
+            "recall": 0.5215,
+            "f1": 0.0705,
+            "support": 1695
           }
         },
         "confusion_matrix": {
@@ -424,171 +1483,308 @@
           ],
           "counts": [
             [
-              64858,
-              25961,
-              14953
+              69886,
+              26218,
+              17097
             ],
             [
-              9837,
-              7594,
-              5103
+              9234,
+              7091,
+              5400
             ],
             [
-              305,
-              517,
-              854
+              357,
+              454,
+              884
             ]
           ],
           "normalized_pct": [
             [
-              61.32,
-              24.54,
-              14.14
+              61.74,
+              23.16,
+              15.1
             ],
             [
-              43.65,
-              33.7,
-              22.65
+              42.5,
+              32.64,
+              24.86
             ],
             [
-              18.2,
-              30.85,
-              50.95
+              21.06,
+              26.78,
+              52.15
             ]
           ]
         }
       },
       "best_params": {
-        "alpha": 0.0,
-        "max_depth": 12,
+        "alpha": 0.25,
+        "max_depth": 16,
         "min_samples_leaf": 5,
-        "max_features": 0.5,
+        "max_features": "sqrt",
         "n_estimators": 150
       },
       "class_multipliers": {
         "Slight": 1.0,
-        "Serious": 4.3667,
-        "Fatal": 18.7644
+        "Serious": 2.652,
+        "Fatal": 5.5695
       },
       "validation_metrics": {
-        "baseline_val_macro_f1": 0.3502,
-        "optimized_val_macro_f1": 0.4038,
+        "baseline_val_macro_f1": 0.37,
+        "optimized_val_macro_f1": 0.4337,
         "trials_evaluated": 10,
         "used_baseline_fallback": false
-      },
-      "improvement": {
-        "macro_f1_delta": 0.0484,
-        "accuracy_delta": 0.1388,
-        "weighted_f1_delta": 0.0857,
-        "fatal_precision_delta": 0.0395,
-        "fatal_recall_delta": -0.3609
       },
       "feature_importances": [
         {
           "feature": "Number_of_Vehicles",
-          "importance": 0.226342,
-          "importance_pct": 22.63
+          "importance": 0.127114,
+          "importance_pct": 12.71
+        },
+        {
+          "feature": "has_motorcycle",
+          "importance": 0.100212,
+          "importance_pct": 10.02
+        },
+        {
+          "feature": "max_engine_cc",
+          "importance": 0.090282,
+          "importance_pct": 9.03
         },
         {
           "feature": "Hour",
-          "importance": 0.116778,
-          "importance_pct": 11.68
-        },
-        {
-          "feature": "Month",
-          "importance": 0.077465,
-          "importance_pct": 7.75
+          "importance": 0.066696,
+          "importance_pct": 6.67
         },
         {
           "feature": "Day_of_Week",
-          "importance": 0.07441,
-          "importance_pct": 7.44
+          "importance": 0.053037,
+          "importance_pct": 5.3
+        },
+        {
+          "feature": "mean_vehicle_age",
+          "importance": 0.051319,
+          "importance_pct": 5.13
+        },
+        {
+          "feature": "mean_driver_age",
+          "importance": 0.049417,
+          "importance_pct": 4.94
         },
         {
           "feature": "Speed_limit",
-          "importance": 0.073995,
-          "importance_pct": 7.4
+          "importance": 0.04546,
+          "importance_pct": 4.55
+        },
+        {
+          "feature": "Month",
+          "importance": 0.044499,
+          "importance_pct": 4.45
         },
         {
           "feature": "Urban_or_Rural_Area",
-          "importance": 0.0665,
-          "importance_pct": 6.65
-        },
-        {
-          "feature": "Junction_Detail",
-          "importance": 0.059771,
-          "importance_pct": 5.98
-        },
-        {
-          "feature": "Road_Type",
-          "importance": 0.059261,
-          "importance_pct": 5.93
-        },
-        {
-          "feature": "1st_Road_Class",
-          "importance": 0.052806,
-          "importance_pct": 5.28
-        },
-        {
-          "feature": "Light_Conditions",
-          "importance": 0.045136,
-          "importance_pct": 4.51
-        },
-        {
-          "feature": "Weather_Conditions",
-          "importance": 0.044291,
-          "importance_pct": 4.43
-        },
-        {
-          "feature": "Road_Surface_Conditions",
-          "importance": 0.043711,
+          "importance": 0.043701,
           "importance_pct": 4.37
         },
         {
+          "feature": "Junction_Detail",
+          "importance": 0.041664,
+          "importance_pct": 4.17
+        },
+        {
+          "feature": "Light_Conditions",
+          "importance": 0.039855,
+          "importance_pct": 3.99
+        },
+        {
+          "feature": "1st_Road_Class",
+          "importance": 0.038788,
+          "importance_pct": 3.88
+        },
+        {
+          "feature": "Road_Type",
+          "importance": 0.032977,
+          "importance_pct": 3.3
+        },
+        {
+          "feature": "any_left_carriageway",
+          "importance": 0.031905,
+          "importance_pct": 3.19
+        },
+        {
           "feature": "Junction_Control",
-          "importance": 0.031253,
-          "importance_pct": 3.13
+          "importance": 0.027748,
+          "importance_pct": 2.77
+        },
+        {
+          "feature": "Weather_Conditions",
+          "importance": 0.027298,
+          "importance_pct": 2.73
+        },
+        {
+          "feature": "Road_Surface_Conditions",
+          "importance": 0.027177,
+          "importance_pct": 2.72
+        },
+        {
+          "feature": "has_front_impact",
+          "importance": 0.018298,
+          "importance_pct": 1.83
         },
         {
           "feature": "Pedestrian_Crossing-Physical_Facilities",
-          "importance": 0.02828,
-          "importance_pct": 2.83
+          "importance": 0.017007,
+          "importance_pct": 1.7
+        },
+        {
+          "feature": "any_skidding_or_overturning",
+          "importance": 0.016127,
+          "importance_pct": 1.61
+        },
+        {
+          "feature": "has_hgv_or_bus",
+          "importance": 0.009419,
+          "importance_pct": 0.94
         }
-      ]
+      ],
+      "accident_only_optimized_metrics": {
+        "metrics": {
+          "accuracy": 0.7182,
+          "macro_f1": 0.4029,
+          "macro_precision": 0.3941,
+          "macro_recall": 0.4344,
+          "weighted_f1": 0.7348,
+          "weighted_precision": 0.7542,
+          "weighted_recall": 0.7182
+        },
+        "per_class": {
+          "Slight": {
+            "precision": 0.8607,
+            "recall": 0.8065,
+            "f1": 0.8327,
+            "support": 113201
+          },
+          "Serious": {
+            "precision": 0.2525,
+            "recall": 0.2984,
+            "f1": 0.2735,
+            "support": 21725
+          },
+          "Fatal": {
+            "precision": 0.069,
+            "recall": 0.1982,
+            "f1": 0.1023,
+            "support": 1695
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Slight",
+            "Serious",
+            "Fatal"
+          ],
+          "counts": [
+            [
+              91301,
+              18556,
+              3344
+            ],
+            [
+              14052,
+              6482,
+              1191
+            ],
+            [
+              722,
+              637,
+              336
+            ]
+          ],
+          "normalized_pct": [
+            [
+              80.65,
+              16.39,
+              2.95
+            ],
+            [
+              64.68,
+              29.84,
+              5.48
+            ],
+            [
+              42.6,
+              37.58,
+              19.82
+            ]
+          ]
+        },
+        "best_params": {
+          "alpha": 0.25,
+          "max_depth": 16,
+          "min_samples_leaf": 5,
+          "max_features": "sqrt",
+          "n_estimators": 150
+        },
+        "class_multipliers": {
+          "Slight": 1.0,
+          "Serious": 2.8876,
+          "Fatal": 7.5416
+        }
+      },
+      "improvement": {
+        "macro_f1_delta": 0.087,
+        "accuracy_delta": 0.1905,
+        "weighted_f1_delta": 0.1218,
+        "fatal_precision_delta": 0.081,
+        "fatal_recall_delta": -0.3587,
+        "slight_f1_delta": 0.1345,
+        "serious_f1_delta": 0.0597,
+        "fatal_f1_delta": 0.0668,
+        "vs_accident_only_optimized": {
+          "macro_f1": 0.0346,
+          "accuracy": 0.0422,
+          "weighted_f1": 0.0296,
+          "Slight_f1": 0.0272,
+          "Serious_f1": 0.0418,
+          "Fatal_f1": 0.035,
+          "Fatal_precision": 0.0498,
+          "Fatal_recall": -0.0354
+        }
+      }
     },
     "xgboost": {
       "model_key": "xgboost",
       "display_name": "XGBoost",
       "imbalance_method": "alpha=0.0 + validation-tuned multipliers",
-      "training_time_sec": 13.68,
-      "search_time_sec": 103.91,
+      "training_time_sec": 10.91,
+      "search_time_sec": 81.59,
       "metrics": {
-        "accuracy": 0.7221,
-        "macro_f1": 0.4029,
-        "macro_precision": 0.3983,
-        "macro_recall": 0.4095,
-        "weighted_f1": 0.7279,
-        "weighted_precision": 0.7341,
-        "weighted_recall": 0.7221
+        "accuracy": 0.7522,
+        "macro_f1": 0.4373,
+        "macro_precision": 0.4294,
+        "macro_recall": 0.4485,
+        "weighted_f1": 0.7605,
+        "weighted_precision": 0.7698,
+        "weighted_recall": 0.7522
       },
       "per_class": {
         "Slight": {
-          "precision": 0.8438,
-          "recall": 0.824,
-          "f1": 0.8338,
-          "support": 105772
+          "precision": 0.8696,
+          "recall": 0.8385,
+          "f1": 0.8538,
+          "support": 113201
         },
         "Serious": {
-          "precision": 0.2673,
-          "recall": 0.2894,
-          "f1": 0.2779,
-          "support": 22534
+          "precision": 0.3008,
+          "recall": 0.3487,
+          "f1": 0.323,
+          "support": 21725
         },
         "Fatal": {
-          "precision": 0.0839,
-          "recall": 0.1152,
-          "f1": 0.0971,
-          "support": 1676
+          "precision": 0.1179,
+          "recall": 0.1581,
+          "f1": 0.1351,
+          "support": 1695
         }
       },
       "confusion_matrix": {
@@ -599,67 +1795,67 @@
         ],
         "counts": [
           [
-            87152,
-            17139,
-            1481
+            94924,
+            16899,
+            1378
           ],
           [
-            15386,
-            6521,
+            13522,
+            7576,
             627
           ],
           [
-            744,
-            739,
-            193
+            713,
+            714,
+            268
           ]
         ],
         "normalized_pct": [
           [
-            82.4,
-            16.2,
-            1.4
+            83.85,
+            14.93,
+            1.22
           ],
           [
-            68.28,
-            28.94,
-            2.78
+            62.24,
+            34.87,
+            2.89
           ],
           [
-            44.39,
-            44.09,
-            11.52
+            42.06,
+            42.12,
+            15.81
           ]
         ]
       },
       "baseline_metrics": {
         "metrics": {
-          "accuracy": 0.5583,
-          "macro_f1": 0.3519,
-          "macro_precision": 0.3774,
-          "macro_recall": 0.4912,
-          "weighted_f1": 0.6287,
-          "weighted_precision": 0.7456,
-          "weighted_recall": 0.5583
+          "accuracy": 0.5631,
+          "macro_f1": 0.3474,
+          "macro_precision": 0.375,
+          "macro_recall": 0.4904,
+          "weighted_f1": 0.638,
+          "weighted_precision": 0.763,
+          "weighted_recall": 0.5631
         },
         "per_class": {
           "Slight": {
-            "precision": 0.8677,
-            "recall": 0.6069,
-            "f1": 0.7143,
-            "support": 105772
+            "precision": 0.8805,
+            "recall": 0.6099,
+            "f1": 0.7206,
+            "support": 113201
           },
           "Serious": {
-            "precision": 0.2253,
-            "recall": 0.3315,
-            "f1": 0.2683,
-            "support": 22534
+            "precision": 0.2073,
+            "recall": 0.3208,
+            "f1": 0.2519,
+            "support": 21725
           },
           "Fatal": {
-            "precision": 0.0393,
-            "recall": 0.5352,
-            "f1": 0.0732,
-            "support": 1676
+            "precision": 0.0373,
+            "recall": 0.5404,
+            "f1": 0.0697,
+            "support": 1695
           }
         },
         "confusion_matrix": {
@@ -670,36 +1866,36 @@
           ],
           "counts": [
             [
-              64197,
-              25195,
-              16380
+              69045,
+              26212,
+              17944
             ],
             [
-              9501,
-              7471,
-              5562
+              9030,
+              6970,
+              5725
             ],
             [
-              288,
-              491,
-              897
+              345,
+              434,
+              916
             ]
           ],
           "normalized_pct": [
             [
-              60.69,
-              23.82,
-              15.49
+              60.99,
+              23.16,
+              15.85
             ],
             [
-              42.16,
-              33.15,
-              24.68
+              41.57,
+              32.08,
+              26.35
             ],
             [
-              17.18,
-              29.3,
-              53.52
+              20.35,
+              25.6,
+              54.04
             ]
           ]
         }
@@ -716,94 +1912,234 @@
       },
       "class_multipliers": {
         "Slight": 1.0,
-        "Serious": 4.2239,
-        "Fatal": 16.5286
+        "Serious": 3.8615,
+        "Fatal": 12.6658
       },
       "validation_metrics": {
-        "baseline_val_macro_f1": 0.3456,
-        "optimized_val_macro_f1": 0.404,
+        "baseline_val_macro_f1": 0.3647,
+        "optimized_val_macro_f1": 0.4369,
         "trials_evaluated": 14,
         "used_baseline_fallback": false
       },
-      "improvement": {
-        "macro_f1_delta": 0.051,
-        "accuracy_delta": 0.1638,
-        "weighted_f1_delta": 0.0992,
-        "fatal_precision_delta": 0.0446,
-        "fatal_recall_delta": -0.42
-      },
       "feature_importances": [
         {
+          "feature": "has_motorcycle",
+          "importance": 0.155301,
+          "importance_pct": 15.53
+        },
+        {
           "feature": "Urban_or_Rural_Area",
-          "importance": 0.170716,
-          "importance_pct": 17.07
+          "importance": 0.126813,
+          "importance_pct": 12.68
         },
         {
           "feature": "Junction_Detail",
-          "importance": 0.115453,
-          "importance_pct": 11.55
+          "importance": 0.082717,
+          "importance_pct": 8.27
         },
         {
           "feature": "Number_of_Vehicles",
-          "importance": 0.100795,
-          "importance_pct": 10.08
-        },
-        {
-          "feature": "Road_Type",
-          "importance": 0.096014,
-          "importance_pct": 9.6
-        },
-        {
-          "feature": "Weather_Conditions",
-          "importance": 0.078343,
-          "importance_pct": 7.83
-        },
-        {
-          "feature": "Junction_Control",
-          "importance": 0.069805,
-          "importance_pct": 6.98
-        },
-        {
-          "feature": "1st_Road_Class",
-          "importance": 0.066254,
-          "importance_pct": 6.63
-        },
-        {
-          "feature": "Speed_limit",
-          "importance": 0.066194,
-          "importance_pct": 6.62
+          "importance": 0.074719,
+          "importance_pct": 7.47
         },
         {
           "feature": "Light_Conditions",
-          "importance": 0.063481,
-          "importance_pct": 6.35
+          "importance": 0.070823,
+          "importance_pct": 7.08
         },
         {
-          "feature": "Road_Surface_Conditions",
-          "importance": 0.060856,
-          "importance_pct": 6.09
+          "feature": "Road_Type",
+          "importance": 0.066713,
+          "importance_pct": 6.67
         },
         {
-          "feature": "Day_of_Week",
-          "importance": 0.049814,
-          "importance_pct": 4.98
+          "feature": "Weather_Conditions",
+          "importance": 0.056395,
+          "importance_pct": 5.64
+        },
+        {
+          "feature": "Junction_Control",
+          "importance": 0.055568,
+          "importance_pct": 5.56
+        },
+        {
+          "feature": "1st_Road_Class",
+          "importance": 0.049621,
+          "importance_pct": 4.96
+        },
+        {
+          "feature": "Speed_limit",
+          "importance": 0.044157,
+          "importance_pct": 4.42
         },
         {
           "feature": "Pedestrian_Crossing-Physical_Facilities",
-          "importance": 0.046178,
-          "importance_pct": 4.62
+          "importance": 0.040441,
+          "importance_pct": 4.04
+        },
+        {
+          "feature": "Road_Surface_Conditions",
+          "importance": 0.038567,
+          "importance_pct": 3.86
+        },
+        {
+          "feature": "Day_of_Week",
+          "importance": 0.036245,
+          "importance_pct": 3.62
+        },
+        {
+          "feature": "any_left_carriageway",
+          "importance": 0.028426,
+          "importance_pct": 2.84
+        },
+        {
+          "feature": "has_hgv_or_bus",
+          "importance": 0.017707,
+          "importance_pct": 1.77
+        },
+        {
+          "feature": "has_front_impact",
+          "importance": 0.013345,
+          "importance_pct": 1.33
+        },
+        {
+          "feature": "any_skidding_or_overturning",
+          "importance": 0.009234,
+          "importance_pct": 0.92
+        },
+        {
+          "feature": "mean_driver_age",
+          "importance": 0.008962,
+          "importance_pct": 0.9
         },
         {
           "feature": "Hour",
-          "importance": 0.010661,
-          "importance_pct": 1.07
+          "importance": 0.008276,
+          "importance_pct": 0.83
+        },
+        {
+          "feature": "max_engine_cc",
+          "importance": 0.007265,
+          "importance_pct": 0.73
+        },
+        {
+          "feature": "mean_vehicle_age",
+          "importance": 0.004821,
+          "importance_pct": 0.48
         },
         {
           "feature": "Month",
-          "importance": 0.005434,
-          "importance_pct": 0.54
+          "importance": 0.003886,
+          "importance_pct": 0.39
         }
-      ]
+      ],
+      "accident_only_optimized_metrics": {
+        "metrics": {
+          "accuracy": 0.7415,
+          "macro_f1": 0.4041,
+          "macro_precision": 0.3977,
+          "macro_recall": 0.4187,
+          "weighted_f1": 0.7465,
+          "weighted_precision": 0.752,
+          "weighted_recall": 0.7415
+        },
+        "per_class": {
+          "Slight": {
+            "precision": 0.8564,
+            "recall": 0.842,
+            "f1": 0.8491,
+            "support": 113201
+          },
+          "Serious": {
+            "precision": 0.261,
+            "recall": 0.2638,
+            "f1": 0.2624,
+            "support": 21725
+          },
+          "Fatal": {
+            "precision": 0.0757,
+            "recall": 0.1504,
+            "f1": 0.1007,
+            "support": 1695
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Slight",
+            "Serious",
+            "Fatal"
+          ],
+          "counts": [
+            [
+              95314,
+              15634,
+              2253
+            ],
+            [
+              15133,
+              5730,
+              862
+            ],
+            [
+              851,
+              589,
+              255
+            ]
+          ],
+          "normalized_pct": [
+            [
+              84.2,
+              13.81,
+              1.99
+            ],
+            [
+              69.66,
+              26.38,
+              3.97
+            ],
+            [
+              50.21,
+              34.75,
+              15.04
+            ]
+          ]
+        },
+        "best_params": {
+          "alpha": 0.0,
+          "max_depth": 7,
+          "learning_rate": 0.03,
+          "min_child_weight": 30,
+          "subsample": 0.85,
+          "colsample_bytree": 0.85,
+          "reg_lambda": 1.0,
+          "n_estimators": 200
+        },
+        "class_multipliers": {
+          "Slight": 1.0,
+          "Serious": 4.0811,
+          "Fatal": 17.0876
+        }
+      },
+      "improvement": {
+        "macro_f1_delta": 0.0899,
+        "accuracy_delta": 0.1891,
+        "weighted_f1_delta": 0.1225,
+        "fatal_precision_delta": 0.0806,
+        "fatal_recall_delta": -0.3823,
+        "slight_f1_delta": 0.1332,
+        "serious_f1_delta": 0.0711,
+        "fatal_f1_delta": 0.0654,
+        "vs_accident_only_optimized": {
+          "macro_f1": 0.0332,
+          "accuracy": 0.0107,
+          "weighted_f1": 0.014,
+          "Slight_f1": 0.0047,
+          "Serious_f1": 0.0606,
+          "Fatal_f1": 0.0344,
+          "Fatal_precision": 0.0422,
+          "Fatal_recall": 0.0077
+        }
+      }
     }
   }
 }

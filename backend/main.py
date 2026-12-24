@@ -86,6 +86,16 @@ class PredictRequest(BaseModel):
     month: int = Field(default=6, ge=1, le=12, alias="Month")
     ped_human_control: str = Field(default="0", alias="Pedestrian_Crossing-Human_Control")
     ped_physical_facilities: str = Field(default="0", alias="Pedestrian_Crossing-Physical_Facilities")
+    # Vehicle_Information.csv aggregated features
+    has_motorcycle: int = Field(default=0, ge=0, le=1)
+    has_bicycle: int = Field(default=0, ge=0, le=1)
+    has_hgv_or_bus: int = Field(default=0, ge=0, le=1)
+    mean_driver_age: float = Field(default=38.0, ge=10.0, le=95.0)
+    mean_vehicle_age: float = Field(default=7.0, ge=0.0, le=50.0)
+    max_engine_cc: float = Field(default=1600.0, ge=50.0, le=16000.0)
+    any_skidding_or_overturning: int = Field(default=0, ge=0, le=1)
+    any_left_carriageway: int = Field(default=0, ge=0, le=1)
+    has_front_impact: int = Field(default=1, ge=0, le=1)
 
     model_config = {"populate_by_name": True, "protected_namespaces": ()}
 
@@ -180,6 +190,15 @@ def predict_severity(payload: PredictRequest) -> Dict[str, Any]:
         "Month": int(payload.month),
         "Pedestrian_Crossing-Human_Control": payload.ped_human_control,
         "Pedestrian_Crossing-Physical_Facilities": payload.ped_physical_facilities,
+        "has_motorcycle": int(payload.has_motorcycle),
+        "has_bicycle": int(payload.has_bicycle),
+        "has_hgv_or_bus": int(payload.has_hgv_or_bus),
+        "mean_driver_age": float(payload.mean_driver_age),
+        "mean_vehicle_age": float(payload.mean_vehicle_age),
+        "max_engine_cc": float(payload.max_engine_cc),
+        "any_skidding_or_overturning": int(payload.any_skidding_or_overturning),
+        "any_left_carriageway": int(payload.any_left_carriageway),
+        "has_front_impact": int(payload.has_front_impact),
     }
 
     input_df = pd.DataFrame([{col: raw_row[col] for col in selected_features}])

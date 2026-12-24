@@ -132,6 +132,8 @@ export default function App() {
               <PredictionTab
                 filterOptions={filterOptions}
                 bestModelKey={modelsData?.metrics?.best_model_by_macro_f1}
+                valYear={modelsData?.metrics?.split_info?.val_year}
+                vehicleDefaults={modelsData?.metrics?.split_info?.vehicle_defaults}
               />
             )}
           </>

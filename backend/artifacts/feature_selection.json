@@ -101,7 +101,7 @@
       {
         "feature": "Year",
         "category": "Zamansal Ayrım Değişkeni",
-        "reason": "2005-2015 eğitim / 2016 doğrulama / 2017 test ayrımında kullanılır; gelecek yıllara genelleme için modele dahil edilmez."
+        "reason": "2005-2014 eğitim / 2015 doğrulama / 2016 test ayrımında kullanılır (Vehicle_Information.csv 2004-2016 dönemini kapsadığı için); gelecek yıllara genelleme için modele dahil edilmez."
       }
     ],
     "remaining_candidates": [
@@ -119,7 +119,16 @@
       "Speed_limit",
       "Number_of_Vehicles",
       "Hour",
-      "Month"
+      "Month",
+      "has_motorcycle",
+      "has_bicycle",
+      "has_hgv_or_bus",
+      "any_skidding_or_overturning",
+      "any_left_carriageway",
+      "has_front_impact",
+      "mean_driver_age",
+      "mean_vehicle_age",
+      "max_engine_cc"
     ]
   },
   "stage2": {
@@ -132,17 +141,32 @@
     "mi_sample_size": 100000,
     "results": [
       {
-        "variable": "Urban_or_Rural_Area",
-        "n_observations": 399966,
+        "variable": "has_motorcycle",
+        "n_observations": 400000,
         "n_categories": 2,
-        "chi2": 3222.06,
+        "chi2": 5380.31,
         "p_value": 0.0,
         "p_value_display": "< 0.0001",
         "dof": 2,
-        "cramers_v": 0.0898,
+        "cramers_v": 0.116,
+        "effect_size": "Zayıf",
+        "significant": true,
+        "mutual_info": 0.005525,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "Urban_or_Rural_Area",
+        "n_observations": 399963,
+        "n_categories": 2,
+        "chi2": 3338.27,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 2,
+        "cramers_v": 0.0914,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.003892,
+        "mutual_info": 0.003896,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
@@ -150,14 +174,29 @@
         "variable": "Number_of_Vehicles",
         "n_observations": 400000,
         "n_categories": 5,
-        "chi2": 6192.29,
+        "chi2": 6324.28,
         "p_value": 0.0,
         "p_value_display": "< 0.0001",
         "dof": 8,
-        "cramers_v": 0.088,
+        "cramers_v": 0.0889,
         "effect_size": "Zayıf",
         "significant": true,
-        "mutual_info": 0.007225,
+        "mutual_info": 0.007715,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "any_left_carriageway",
+        "n_observations": 400000,
+        "n_categories": 2,
+        "chi2": 2980.73,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 2,
+        "cramers_v": 0.0863,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.00315,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
@@ -165,14 +204,29 @@
         "variable": "Speed_limit",
         "n_observations": 400000,
         "n_categories": 8,
-        "chi2": 5010.66,
+        "chi2": 4864.27,
         "p_value": 0.0,
         "p_value_display": "< 0.0001",
         "dof": 14,
-        "cramers_v": 0.0791,
+        "cramers_v": 0.078,
         "effect_size": "Zayıf",
         "significant": true,
-        "mutual_info": 0.005327,
+        "mutual_info": 0.005459,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "any_skidding_or_overturning",
+        "n_observations": 400000,
+        "n_categories": 2,
+        "chi2": 1605.39,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 2,
+        "cramers_v": 0.0634,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.001543,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
@@ -180,14 +234,14 @@
         "variable": "Junction_Detail",
         "n_observations": 399997,
         "n_categories": 9,
-        "chi2": 3144.28,
+        "chi2": 3098.58,
         "p_value": 0.0,
         "p_value_display": "< 0.0001",
         "dof": 16,
-        "cramers_v": 0.0627,
+        "cramers_v": 0.0622,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.00433,
+        "mutual_info": 0.004205,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
@@ -195,14 +249,14 @@
         "variable": "Light_Conditions",
         "n_observations": 400000,
         "n_categories": 5,
-        "chi2": 2704.33,
+        "chi2": 3056.23,
         "p_value": 0.0,
         "p_value_display": "< 0.0001",
         "dof": 8,
-        "cramers_v": 0.0581,
+        "cramers_v": 0.0618,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.002519,
+        "mutual_info": 0.002661,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
@@ -210,14 +264,14 @@
         "variable": "Hour",
         "n_observations": 400000,
         "n_categories": 24,
-        "chi2": 2695.65,
+        "chi2": 2831.17,
         "p_value": 0.0,
         "p_value_display": "< 0.0001",
         "dof": 46,
-        "cramers_v": 0.058,
+        "cramers_v": 0.0595,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.00288,
+        "mutual_info": 0.003121,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
@@ -225,29 +279,59 @@
         "variable": "Junction_Control",
         "n_observations": 399615,
         "n_categories": 5,
-        "chi2": 2575.36,
+        "chi2": 2575.6,
         "p_value": 0.0,
         "p_value_display": "< 0.0001",
         "dof": 8,
         "cramers_v": 0.0568,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.003378,
+        "mutual_info": 0.00332,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "max_engine_cc",
+        "n_observations": 254678,
+        "n_categories": 6,
+        "chi2": 1579.08,
+        "p_value": 0.0,
+        "p_value_display": "< 0.0001",
+        "dof": 10,
+        "cramers_v": 0.0557,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.007857,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
       {
         "variable": "Road_Type",
-        "n_observations": 397693,
+        "n_observations": 397684,
         "n_categories": 5,
-        "chi2": 1277.57,
-        "p_value": 1.6569987612750964e-270,
+        "chi2": 1282.78,
+        "p_value": 1.2403240191045968e-271,
         "p_value_display": "< 0.0001",
         "dof": 8,
-        "cramers_v": 0.0401,
+        "cramers_v": 0.0402,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.001892,
+        "mutual_info": 0.001806,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "has_hgv_or_bus",
+        "n_observations": 400000,
+        "n_categories": 2,
+        "chi2": 450.82,
+        "p_value": 1.276851294952715e-98,
+        "p_value_display": "< 0.0001",
+        "dof": 2,
+        "cramers_v": 0.0336,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.000466,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
@@ -255,14 +339,14 @@
         "variable": "1st_Road_Class",
         "n_observations": 400000,
         "n_categories": 6,
-        "chi2": 735.2,
-        "p_value": 1.7377390187532884e-151,
+        "chi2": 785.36,
+        "p_value": 2.891025211655217e-162,
         "p_value_display": "< 0.0001",
         "dof": 10,
-        "cramers_v": 0.0303,
+        "cramers_v": 0.0313,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.000883,
+        "mutual_info": 0.001314,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
@@ -270,44 +354,89 @@
         "variable": "Day_of_Week",
         "n_observations": 400000,
         "n_categories": 7,
-        "chi2": 651.09,
-        "p_value": 1.2850781597032856e-131,
+        "chi2": 766.24,
+        "p_value": 2.8601485693486047e-156,
         "p_value_display": "< 0.0001",
         "dof": 12,
+        "cramers_v": 0.0309,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.001013,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "mean_driver_age",
+        "n_observations": 259447,
+        "n_categories": 6,
+        "chi2": 420.08,
+        "p_value": 4.982857400167668e-84,
+        "p_value_display": "< 0.0001",
+        "dof": 10,
         "cramers_v": 0.0285,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.000843,
+        "mutual_info": 0.005496,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "has_front_impact",
+        "n_observations": 400000,
+        "n_categories": 2,
+        "chi2": 225.78,
+        "p_value": 9.370615762386382e-50,
+        "p_value_display": "< 0.0001",
+        "dof": 2,
+        "cramers_v": 0.0238,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.000319,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
       {
         "variable": "Weather_Conditions",
-        "n_observations": 392375,
+        "n_observations": 392337,
         "n_categories": 8,
-        "chi2": 367.4,
-        "p_value": 9.172610567795011e-70,
+        "chi2": 339.89,
+        "p_value": 5.423148382288266e-64,
         "p_value_display": "< 0.0001",
         "dof": 14,
-        "cramers_v": 0.0216,
+        "cramers_v": 0.0208,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.000686,
+        "mutual_info": 0.000608,
+        "kept": true,
+        "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
+      },
+      {
+        "variable": "mean_vehicle_age",
+        "n_observations": 248257,
+        "n_categories": 6,
+        "chi2": 206.53,
+        "p_value": 7.016521350717288e-39,
+        "p_value_display": "< 0.0001",
+        "dof": 10,
+        "cramers_v": 0.0204,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": true,
+        "mutual_info": 0.003988,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
       {
         "variable": "Pedestrian_Crossing-Physical_Facilities",
-        "n_observations": 399967,
+        "n_observations": 399990,
         "n_categories": 6,
-        "chi2": 312.1,
-        "p_value": 4.281021858805582e-61,
+        "chi2": 294.63,
+        "p_value": 2.1244090660227145e-57,
         "p_value_display": "< 0.0001",
         "dof": 10,
-        "cramers_v": 0.0198,
+        "cramers_v": 0.0192,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.000411,
+        "mutual_info": 0.000437,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
@@ -315,46 +444,61 @@
         "variable": "Month",
         "n_observations": 400000,
         "n_categories": 12,
-        "chi2": 130.75,
-        "p_value": 1.8744188969886264e-17,
+        "chi2": 183.02,
+        "p_value": 2.3032768069096607e-27,
         "p_value_display": "< 0.0001",
         "dof": 22,
-        "cramers_v": 0.0128,
+        "cramers_v": 0.0151,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.000312,
+        "mutual_info": 0.000282,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
       {
         "variable": "Road_Surface_Conditions",
-        "n_observations": 399424,
+        "n_observations": 399451,
         "n_categories": 5,
-        "chi2": 123.42,
-        "p_value": 6.52681382070264e-23,
+        "chi2": 114.6,
+        "p_value": 4.310705026242609e-21,
         "p_value_display": "< 0.0001",
         "dof": 8,
-        "cramers_v": 0.0124,
+        "cramers_v": 0.012,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 0.000204,
+        "mutual_info": 0.000155,
         "kept": true,
         "decision_reason": "İstatistiksel olarak anlamlı ve etki eşiği üzerinde"
       },
       {
         "variable": "Pedestrian_Crossing-Human_Control",
-        "n_observations": 399970,
+        "n_observations": 399996,
         "n_categories": 3,
-        "chi2": 41.02,
-        "p_value": 2.6565355337834982e-08,
+        "chi2": 37.35,
+        "p_value": 1.5246980212103663e-07,
         "p_value_display": "< 0.0001",
         "dof": 4,
-        "cramers_v": 0.0072,
+        "cramers_v": 0.0068,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 6.6e-05,
+        "mutual_info": 8.6e-05,
         "kept": false,
-        "decision_reason": "Düşük etki/katkı (Cramér's V=0.0072, MI=6.6e-05)"
+        "decision_reason": "Düşük etki/katkı (Cramér's V=0.0068, MI=8.6e-05)"
+      },
+      {
+        "variable": "has_bicycle",
+        "n_observations": 400000,
+        "n_categories": 2,
+        "chi2": 2.94,
+        "p_value": 0.22974192190806297,
+        "p_value_display": "0.2297",
+        "dof": 2,
+        "cramers_v": 0.0027,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": false,
+        "mutual_info": 1.2e-05,
+        "kept": false,
+        "decision_reason": "Düşük etki/katkı (Cramér's V=0.0027, MI=1.2e-05)"
       }
     ],
     "selected_features": [
@@ -371,126 +515,219 @@
       "Speed_limit",
       "Number_of_Vehicles",
       "Hour",
-      "Month"
+      "Month",
+      "has_motorcycle",
+      "has_hgv_or_bus",
+      "any_skidding_or_overturning",
+      "any_left_carriageway",
+      "has_front_impact",
+      "mean_driver_age",
+      "mean_vehicle_age",
+      "max_engine_cc"
     ],
     "eliminated_features": [
       {
         "variable": "Pedestrian_Crossing-Human_Control",
-        "n_observations": 399970,
+        "n_observations": 399996,
         "n_categories": 3,
-        "chi2": 41.02,
-        "p_value": 2.6565355337834982e-08,
+        "chi2": 37.35,
+        "p_value": 1.5246980212103663e-07,
         "p_value_display": "< 0.0001",
         "dof": 4,
-        "cramers_v": 0.0072,
+        "cramers_v": 0.0068,
         "effect_size": "Çok Zayıf / İhmal Edilebilir",
         "significant": true,
-        "mutual_info": 6.6e-05,
+        "mutual_info": 8.6e-05,
         "kept": false,
-        "decision_reason": "Düşük etki/katkı (Cramér's V=0.0072, MI=6.6e-05)"
+        "decision_reason": "Düşük etki/katkı (Cramér's V=0.0068, MI=8.6e-05)"
+      },
+      {
+        "variable": "has_bicycle",
+        "n_observations": 400000,
+        "n_categories": 2,
+        "chi2": 2.94,
+        "p_value": 0.22974192190806297,
+        "p_value_display": "0.2297",
+        "dof": 2,
+        "cramers_v": 0.0027,
+        "effect_size": "Çok Zayıf / İhmal Edilebilir",
+        "significant": false,
+        "mutual_info": 1.2e-05,
+        "kept": false,
+        "decision_reason": "Düşük etki/katkı (Cramér's V=0.0027, MI=1.2e-05)"
       }
     ]
   },
   "stage3": {
-    "description": "Random Forest ve XGBoost gömülü (embedded) özellik önem sıralaması ve en düşük katkılı değişkenlerin çıkarılmasıyla performans etkisi (ablation) kontrolü.",
+    "description": "Random Forest ve XGBoost gömülü (embedded) özellik önem sıralaması (Yol/Çevre + Araç) ve ablation kontrolü.",
     "combined_importances": [
       {
+        "feature": "has_motorcycle",
+        "source": "vehicle",
+        "rf_importance_pct": 10.02,
+        "xgb_importance_pct": 15.53,
+        "mean_importance_pct": 12.77
+      },
+      {
         "feature": "Number_of_Vehicles",
-        "rf_importance_pct": 22.63,
-        "xgb_importance_pct": 10.08,
-        "mean_importance_pct": 16.36
+        "source": "accident",
+        "rf_importance_pct": 12.71,
+        "xgb_importance_pct": 7.47,
+        "mean_importance_pct": 10.09
       },
       {
         "feature": "Urban_or_Rural_Area",
-        "rf_importance_pct": 6.65,
-        "xgb_importance_pct": 17.07,
-        "mean_importance_pct": 11.86
+        "source": "accident",
+        "rf_importance_pct": 4.37,
+        "xgb_importance_pct": 12.68,
+        "mean_importance_pct": 8.53
       },
       {
         "feature": "Junction_Detail",
-        "rf_importance_pct": 5.98,
-        "xgb_importance_pct": 11.55,
-        "mean_importance_pct": 8.77
-      },
-      {
-        "feature": "Road_Type",
-        "rf_importance_pct": 5.93,
-        "xgb_importance_pct": 9.6,
-        "mean_importance_pct": 7.76
-      },
-      {
-        "feature": "Speed_limit",
-        "rf_importance_pct": 7.4,
-        "xgb_importance_pct": 6.62,
-        "mean_importance_pct": 7.01
-      },
-      {
-        "feature": "Hour",
-        "rf_importance_pct": 11.68,
-        "xgb_importance_pct": 1.07,
-        "mean_importance_pct": 6.38
-      },
-      {
-        "feature": "Day_of_Week",
-        "rf_importance_pct": 7.44,
-        "xgb_importance_pct": 4.98,
-        "mean_importance_pct": 6.21
-      },
-      {
-        "feature": "Weather_Conditions",
-        "rf_importance_pct": 4.43,
-        "xgb_importance_pct": 7.83,
-        "mean_importance_pct": 6.13
-      },
-      {
-        "feature": "1st_Road_Class",
-        "rf_importance_pct": 5.28,
-        "xgb_importance_pct": 6.63,
-        "mean_importance_pct": 5.96
+        "source": "accident",
+        "rf_importance_pct": 4.17,
+        "xgb_importance_pct": 8.27,
+        "mean_importance_pct": 6.22
       },
       {
         "feature": "Light_Conditions",
-        "rf_importance_pct": 4.51,
-        "xgb_importance_pct": 6.35,
-        "mean_importance_pct": 5.43
+        "source": "accident",
+        "rf_importance_pct": 3.99,
+        "xgb_importance_pct": 7.08,
+        "mean_importance_pct": 5.54
       },
       {
-        "feature": "Road_Surface_Conditions",
-        "rf_importance_pct": 4.37,
-        "xgb_importance_pct": 6.09,
-        "mean_importance_pct": 5.23
+        "feature": "Road_Type",
+        "source": "accident",
+        "rf_importance_pct": 3.3,
+        "xgb_importance_pct": 6.67,
+        "mean_importance_pct": 4.98
+      },
+      {
+        "feature": "max_engine_cc",
+        "source": "vehicle",
+        "rf_importance_pct": 9.03,
+        "xgb_importance_pct": 0.73,
+        "mean_importance_pct": 4.88
+      },
+      {
+        "feature": "Speed_limit",
+        "source": "accident",
+        "rf_importance_pct": 4.55,
+        "xgb_importance_pct": 4.42,
+        "mean_importance_pct": 4.48
+      },
+      {
+        "feature": "Day_of_Week",
+        "source": "accident",
+        "rf_importance_pct": 5.3,
+        "xgb_importance_pct": 3.62,
+        "mean_importance_pct": 4.46
+      },
+      {
+        "feature": "1st_Road_Class",
+        "source": "accident",
+        "rf_importance_pct": 3.88,
+        "xgb_importance_pct": 4.96,
+        "mean_importance_pct": 4.42
+      },
+      {
+        "feature": "Weather_Conditions",
+        "source": "accident",
+        "rf_importance_pct": 2.73,
+        "xgb_importance_pct": 5.64,
+        "mean_importance_pct": 4.18
       },
       {
         "feature": "Junction_Control",
-        "rf_importance_pct": 3.13,
-        "xgb_importance_pct": 6.98,
-        "mean_importance_pct": 5.05
+        "source": "accident",
+        "rf_importance_pct": 2.77,
+        "xgb_importance_pct": 5.56,
+        "mean_importance_pct": 4.17
       },
       {
-        "feature": "Month",
-        "rf_importance_pct": 7.75,
-        "xgb_importance_pct": 0.54,
-        "mean_importance_pct": 4.14
+        "feature": "Hour",
+        "source": "accident",
+        "rf_importance_pct": 6.67,
+        "xgb_importance_pct": 0.83,
+        "mean_importance_pct": 3.75
+      },
+      {
+        "feature": "Road_Surface_Conditions",
+        "source": "accident",
+        "rf_importance_pct": 2.72,
+        "xgb_importance_pct": 3.86,
+        "mean_importance_pct": 3.29
+      },
+      {
+        "feature": "any_left_carriageway",
+        "source": "vehicle",
+        "rf_importance_pct": 3.19,
+        "xgb_importance_pct": 2.84,
+        "mean_importance_pct": 3.01
+      },
+      {
+        "feature": "mean_driver_age",
+        "source": "vehicle",
+        "rf_importance_pct": 4.94,
+        "xgb_importance_pct": 0.9,
+        "mean_importance_pct": 2.92
       },
       {
         "feature": "Pedestrian_Crossing-Physical_Facilities",
-        "rf_importance_pct": 2.83,
-        "xgb_importance_pct": 4.62,
-        "mean_importance_pct": 3.73
+        "source": "accident",
+        "rf_importance_pct": 1.7,
+        "xgb_importance_pct": 4.04,
+        "mean_importance_pct": 2.87
+      },
+      {
+        "feature": "mean_vehicle_age",
+        "source": "vehicle",
+        "rf_importance_pct": 5.13,
+        "xgb_importance_pct": 0.48,
+        "mean_importance_pct": 2.8
+      },
+      {
+        "feature": "Month",
+        "source": "accident",
+        "rf_importance_pct": 4.45,
+        "xgb_importance_pct": 0.39,
+        "mean_importance_pct": 2.42
+      },
+      {
+        "feature": "has_front_impact",
+        "source": "vehicle",
+        "rf_importance_pct": 1.83,
+        "xgb_importance_pct": 1.33,
+        "mean_importance_pct": 1.58
+      },
+      {
+        "feature": "has_hgv_or_bus",
+        "source": "vehicle",
+        "rf_importance_pct": 0.94,
+        "xgb_importance_pct": 1.77,
+        "mean_importance_pct": 1.35
+      },
+      {
+        "feature": "any_skidding_or_overturning",
+        "source": "vehicle",
+        "rf_importance_pct": 1.61,
+        "xgb_importance_pct": 0.92,
+        "mean_importance_pct": 1.27
       }
     ],
     "ablation_check": {
       "dropped_lowest_features": [
-        "Month",
-        "Pedestrian_Crossing-Physical_Facilities"
+        "has_hgv_or_bus",
+        "any_skidding_or_overturning"
       ],
       "model_used": "XGBoost",
-      "full_accuracy": 0.7221,
-      "reduced_accuracy": 0.7218,
-      "accuracy_delta": -0.0003,
-      "full_macro_f1": 0.4029,
-      "reduced_macro_f1": 0.4031,
-      "macro_f1_delta": 0.0002
+      "full_accuracy": 0.7522,
+      "reduced_accuracy": 0.7507,
+      "accuracy_delta": -0.0015,
+      "full_macro_f1": 0.4373,
+      "reduced_macro_f1": 0.4356,
+      "macro_f1_delta": -0.0017
     },
     "final_model_features": [
       "1st_Road_Class",
@@ -506,7 +743,25 @@
       "Speed_limit",
       "Number_of_Vehicles",
       "Hour",
-      "Month"
+      "Month",
+      "has_motorcycle",
+      "has_hgv_or_bus",
+      "any_skidding_or_overturning",
+      "any_left_carriageway",
+      "has_front_impact",
+      "mean_driver_age",
+      "mean_vehicle_age",
+      "max_engine_cc"
+    ],
+    "vehicle_selected_features": [
+      "has_motorcycle",
+      "has_hgv_or_bus",
+      "any_skidding_or_overturning",
+      "any_left_carriageway",
+      "has_front_impact",
+      "mean_driver_age",
+      "mean_vehicle_age",
+      "max_engine_cc"
     ]
   }
 }
